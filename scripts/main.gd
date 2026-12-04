@@ -47,6 +47,8 @@ func _wire_slides() -> void:
 			s.data_changed.connect(_on_data_changed.bind(s))
 		if not s.jump_to_stats.is_connected(_go_to_stats):
 			s.jump_to_stats.connect(_go_to_stats)
+		if not s.jump_home.is_connected(_go_home):
+			s.jump_home.connect(_go_home)
 
 
 func _build_footer() -> void:
@@ -77,7 +79,7 @@ func _input(event: InputEvent) -> void:
 			KEY_R:
 				go_to(index)
 			KEY_HOME:
-				go_to(0)
+				_go_home()
 			KEY_S:
 				_toggle_stats()
 			KEY_END:
@@ -140,6 +142,14 @@ func _go_to_stats() -> void:
 		return
 	_before_stats = index
 	go_to(i)
+
+
+## Back to the title slide (Home key, or the stats overview's Home button).
+func _go_home() -> void:
+	if _busy or index == 0:
+		return
+	_before_stats = -1
+	go_to(0)
 
 
 ## S jumps to the stats overview; a second S returns to where you were.

@@ -5,12 +5,15 @@ extends Slide
 ## "Add new game" records a result in games.csv, and "Change core stats"
 ## edits core_stats.csv (both in the data folder, see config.gd). The show then
 ## reloads, so every slide in the ceremony includes the new game.
-## Press S from any slide to jump here, and S again to go back.
+## Press S from any slide to jump here, and S again to go back. The Home
+## button (or the Home key) returns to the title slide.
 
 const STRIP_H := 112.0
 const GAP := 24.0
 const BUTTON_Y := 960.0
 const BUTTON_H := 44.0
+const HOME_W := 130.0
+const FOLDER_W := 230.0
 const WINS_W := 440.0
 const LEADERS_W := 360.0
 const PAD := 28.0
@@ -449,16 +452,20 @@ func _tiebreak_items(r: Dictionary) -> Array:
 # ── Add a game ───────────────────────────────────────────────────────
 
 func _build_button() -> void:
-	# Right: the two forms. Left: the folder the CSVs are saved in.
+	# Right: the two forms. Left: back to the title, then the folder the
+	# CSVs are saved in.
 	var x := W - MARGIN
 	for spec in [["Add new game", 220.0, _open_add_game], ["Change core stats", 250.0, _open_core_stats]]:
 		x -= spec[1]
 		_button(spec[0], Rect2(x, BUTTON_Y, spec[1], BUTTON_H), spec[2])
 		x -= 14.0
-	var folder := _button("Open data folder", Rect2(MARGIN, BUTTON_Y, 230.0, BUTTON_H),
+	var home := _button("Home", Rect2(MARGIN, BUTTON_Y, HOME_W, BUTTON_H), func(): jump_home.emit())
+	home.tooltip_text = "Back to the title slide (Home key)"
+	var fx := MARGIN + HOME_W + 14.0
+	var folder := _button("Open data folder", Rect2(fx, BUTTON_Y, FOLDER_W, BUTTON_H),
 		func(): OS.shell_open(GameData.data_folder()))
 	folder.tooltip_text = GameData.data_folder()
-	var tx := MARGIN + 230.0 + 24.0
+	var tx := fx + FOLDER_W + 24.0
 	_toast = UI.label(added_message, UI.Face.ITALIC, 24, Config.GOLD_BRIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
 	_toast.position = Vector2(tx, BUTTON_Y)
 	_toast.size = Vector2(x + 14.0 - 24.0 - tx, BUTTON_H)

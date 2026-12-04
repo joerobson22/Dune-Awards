@@ -18,6 +18,8 @@ extends Control
 signal data_changed
 ## Emit to jump to the stats overview, the same as pressing S.
 signal jump_to_stats
+## Emit to go back to the title slide, the same as pressing Home.
+signal jump_home
 
 const W := 1920.0
 const H := 1080.0
