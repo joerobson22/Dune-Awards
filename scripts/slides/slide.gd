@@ -5,7 +5,7 @@ extends Control
 ## How a slide works:
 ##   • build()        — make the slide's nodes. Called each time it is shown.
 ##   • add_step(fn)   — queue something to happen on the next click.
-##   • get_awards()   — the awards this slide hands out, for the finale.
+##   • get_awards()   — the awards this slide hands out (cards, points).
 ##
 ## A click runs the next queued step. When none are left, the show moves
 ## to the next slide. If an animation is running (see play()), a click
@@ -39,9 +39,19 @@ func build() -> void:
 	pass
 
 
-## [{title, winners: [player tags], stat}] — used by the finale.
+## [{title, winners: [player tags], stat, note, about}] — used by the
+## award cards and the finale. `about` is a short spoiler-free line on
+## what the award is for, shown on the "honours at stake" screen.
 func get_awards() -> Array:
 	return []
+
+
+## The awards that score points towards the Kwisatz Haderach (see
+## scripts/points.gd). Normally the same as get_awards(). A slide can add
+## awards that score without a card of their own, e.g. each core stat:
+##   {title, about, points_key, counts: {player -> items won}, per}
+func get_scored_awards() -> Array:
+	return get_awards()
 
 
 ## Return true to keep a click or key for this slide's own buttons and
@@ -136,7 +146,12 @@ func add_header(eyebrow: String, title: String, subtitle: String, y := 64.0) -> 
 	e.position = Vector2(MARGIN, y)
 	e.size = Vector2(W - MARGIN * 2, 24)
 	add(e)
-	var t := UI.label(title.to_upper(), UI.Face.DISPLAY, 58, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 8)
+	# A long title (e.g. a special recognition award) shrinks to one line.
+	var px := 58
+	var tf := UI.font(UI.Face.DISPLAY, 8)
+	while px > 30 and tf.get_string_size(title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > W - MARGIN * 2:
+		px -= 2
+	var t := UI.label(title.to_upper(), UI.Face.DISPLAY, px, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 8)
 	t.material = UI.gold_material()
 	t.position = Vector2(MARGIN - 4, y + 26)
 	t.size = Vector2(W - MARGIN * 2, 84)

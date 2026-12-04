@@ -10,6 +10,7 @@ extends RefCounted
 static func running_order(data: GameData) -> Array[Slide]:
 	return [
 		TitleSlide.new(),
+		PointsAtStakeSlide.new(),  # every award and its points, by tier
 
 		SectionSlide.new("Part one", "The players",
 			"Loyalties, misfortunes and the minds behind the moves"),
@@ -17,7 +18,9 @@ static func running_order(data: GameData) -> Array[Slide]:
 		HonoursSlide.new([      # silly awards
 			{"eyebrow": "Fed to the worm", "title": "Most 4th places",
 				"values": data.finishes(4), "unit": "4th place"},
-			{"eyebrow": "So close, so far", "title": "Most 2rd places",
+			{"eyebrow": "Bronze, again", "title": "Most 3rd places",
+				"values": data.finishes(3), "unit": "3rd place"},
+			{"eyebrow": "So close, so far", "title": "Most 2nd places",
 				"values": data.finishes(2), "unit": "2nd place"},
 			{"eyebrow": "A bad day on Arrakis", "title": "Lowest VP finish",
 				"values": _lowest_vp(data), "unit": "victory point", "lowest_wins": true,
@@ -49,7 +52,9 @@ static func running_order(data: GameData) -> Array[Slide]:
 		_mode_award(data, "Uprising", "Imperium Lord"),
 		
 		LeaderAwardsSlide.new(["Baron", "Rabban", "Paul", "Leto", "Ariana", "Memnon", "Ilban"], "Base Leader Award"),
-		LeaderAwardsSlide.new(["Ilesa", "Armand", "Tessia", "Rhombur", "Yuna", "Hundro"], "IX Leader Award"),
+		# Second award on this slide: best win rate as Rhombur (3+ games).
+		LeaderAwardsSlide.new(["Ilesa", "Armand", "Tessia", "Rhombur", "Yuna", "Hundro"], "IX Leader Award",
+			["Rhombur"], "Rhombur-Vernius Special Recognition Award"),
 		LeaderAwardsSlide.new(["Muad'Dib", "Corrino", "Irulan", "Margot", "Feyd-Rautha", "Gurney", "Amber", "Staban", "Jessica"], "Uprising Leader Award"),
 
 		# ── Add new award slides here ──────────────────────────────
@@ -62,8 +67,10 @@ static func running_order(data: GameData) -> Array[Slide]:
 		# }),
 		# ───────────────────────────────────────────────────────────
 
-		FinaleSlide.new(),
-		KwisatzSlide.new(),
+		# Every award again, winners revealed with their points and a live
+		# points table. Ends with the Kwisatz Haderach card: most points.
+		# (FinaleSlide.new() shows every winner on one screen, without points.)
+		PointsTallySlide.new(),
 
 		# Leaderboards, the game record and "Add new game". S jumps here.
 		StatsOverviewSlide.new(),
@@ -83,6 +90,7 @@ static func _mode_award(data: GameData, code: String, title: String) -> RankingR
 		"unit": "win",
 		"tiebreak": vp,
 		"tiebreak_name": "total VP",
+		"about": "Most wins in %s" % data.expansion_name(code),
 		"detail": func(p): return _mode_detail(data, code, vp, p),
 	})
 

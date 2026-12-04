@@ -65,7 +65,17 @@ func get_awards() -> Array:
 	var n := _numeric_stats().size()
 	return [{"title": "Muad'Dib", "winners": winners,
 		"stat": "%d of %d core stats" % [int(r[0]["value"]), n],
-		"note": "A point for leading each of the app's stats"}]
+		"note": "A point for leading each of the app's stats",
+		"about": "Most core stats led"}]
+
+
+## Muad'Dib, plus every core stat led: each one scores its leader the
+## "Each core stat" points in Config.AWARD_POINTS (ties score for all).
+func get_scored_awards() -> Array:
+	var n := _numeric_stats().size()
+	return get_awards() + [{"title": "Each core stat", "points_key": "Each core stat",
+		"about": "A point per stat led, %d in all" % n,
+		"counts": _final_points(), "per": n}]
 
 
 func build() -> void:

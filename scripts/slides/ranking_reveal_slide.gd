@@ -15,6 +15,7 @@ extends Slide
 ##       "tiebreak_name": "total VP",
 ##       "detail":   func(p): return "...",    # small line under a name
 ##       "show_top": 4,
+##       "about":    "Most wins in Rise of Ix",  # "honours at stake" line
 ##   })
 
 var opts: Dictionary
@@ -31,7 +32,8 @@ func get_awards() -> Array:
 	var r := _rank()
 	var winners: Array = r.filter(func(x): return x["rank"] == 1).map(func(x): return x["player"])
 	return [{"title": opts["title"], "winners": winners,
-		"stat": UI.plural(int(r[0]["value"]), opts.get("unit", "point"))}]
+		"stat": UI.plural(int(r[0]["value"]), opts.get("unit", "point")),
+		"about": opts.get("about", opts.get("subtitle", ""))}]
 
 
 func _rank() -> Array:
