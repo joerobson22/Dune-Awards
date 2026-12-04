@@ -33,22 +33,11 @@ func _save(content: Control, px: Vector2i, path: String, transparent: bool) -> v
 	vp.queue_free()
 
 
-## The title slide without the names: sky, moons, dunes, gold title.
+## The title slide's scenery alone: sky, moons and dunes, no text.
 func _splash() -> Control:
 	var c := Control.new()
 	c.size = Vector2(1920, 1080)
 	c.add_child(DuneBackground.new())
-	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 14)
-	box.size = Vector2(1920, 1000)
-	c.add_child(box)
-	box.add_child(UI.eyebrow("A ceremony of the Imperium", 18, Config.SAND_DIM, HORIZONTAL_ALIGNMENT_CENTER))
-	box.add_child(UI.label("THE", UI.Face.DISPLAY, 30, Config.GOLD, HORIZONTAL_ALIGNMENT_CENTER, 14))
-	box.add_child(_gold(UI.label("DUNE AWARDS", UI.Face.DISPLAY, 104, Config.GOLD, HORIZONTAL_ALIGNMENT_CENTER, 14)))
-	var orn := Ornament.new(620, true)
-	orn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(orn)
 	return c
 
 
