@@ -61,8 +61,7 @@ Presentation clickers send Page Up and Page Down, so they work too.
 | 10 | *Part three: The four boxes* | |
 | 11–14 | **Duke of Arrakis**, **Leader of IX**, **Tleilax Master**, **Imperium Lord** | 4th, 3rd, 2nd, then 1st place, one per click |
 | 15–17 | **Base Leader Award**, **IX Leader Award** with the **Rhombur-Vernius Special Recognition Award**, **Uprising Leader Award** | One leader per click, then the award card(s) |
-| 18 | **The tally**: every award again, winners and points revealed one by one | One award per click, 1-point awards first |
-| 19 | **Kwisatz Haderach**: most points overall | 4th, 3rd, 2nd, then 1st place |
+| 18 | **The tally**: every award again, winners and points revealed one by one, then the **Kwisatz Haderach** card | One award per click, 1-point awards first. Then the mystery award's points, its winner, and the Haderach card |
 | Last | **Stats overview**: leaderboards, every game, and "Add new game" | Press S to jump here |
 
 **Points and the Kwisatz Haderach.** Every award is worth points; section 5 shows how to
@@ -72,8 +71,11 @@ change them. The points are kept secret while the awards are handed out.
 - **The tally (slide 18)** is the same screen again. Each click fills in one award's winner
   and "+N", starting with the 1-point awards and ending with the biggest. The table on the
   right adds the points and re-sorts as the lead changes.
-- **Kwisatz Haderach (slide 19)** goes to the most points. Level on points? Total VP across
-  every game decides, as for the other awards.
+- **The mystery award.** The Rhombur-Vernius Special Recognition Award's points show as "???"
+  on both screens. After every other award is counted, one click reveals what it is worth and
+  the next its winner. List more awards in `MYSTERY_AWARDS` in `config.gd` to hide them too.
+- **Kwisatz Haderach.** The last click on the tally shows the winner's card: most points.
+  Level on points? Total VP across every game decides, as for the other awards.
 - A shared award gives each winner the full points. Each core stat led on the Muad'Dib slide
   scores its own points, on top of the Muad'Dib award itself.
 
@@ -361,6 +363,7 @@ to make Treachery worth 5, change `"Treachery": 3,` to `"Treachery": 5,`.
 - The name must match the award's title exactly, capitals and spaces included. An award
   missing from the list is worth `DEFAULT_AWARD_POINTS` (1), and Godot's Output panel shows a
   warning that names it.
+- `MYSTERY_AWARDS` lists awards whose points stay "???" until the end of the tally.
 - **Renaming an award** in `awards.gd` (for example a leader slide's title)? Rename it in
   `AWARD_POINTS` too.
 
@@ -426,8 +429,7 @@ scripts/
     fave_alliance_slide.gd    favourite alliances, one column each
     points_slide.gd           shared layout for the two points screens
     points_at_stake_slide.gd  opening: every award and its points
-    points_tally_slide.gd     closing: winners and points, with a live table
-    kwitsatz_slide.gd         Kwisatz Haderach: most points overall
+    points_tally_slide.gd     closing: winners and points, a live table, the Haderach card
     honours_slide.gd          side-by-side honours: the silly awards
     core_stats_slide.gd       Muad'Dib: a point per core stat
     leader_awards_slide.gd    Leader Awards: a point per leader

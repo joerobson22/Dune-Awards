@@ -16,10 +16,14 @@ func build() -> void:
 	for p in data.players:
 		table.set_cell(p, "points", "?")
 	var total := 0
+	var mystery := false
 	for e in entries:
-		total += e["points"] * e.get("per", 1)
+		if e["mystery"]:
+			mystery = true
+		else:
+			total += e["points"] * e.get("per", 1)
 	set_note("The grand prize", "Kwisatz Haderach", [
-		"Most points at the close wins. %d to be won." % total,
+		"Most points wins. %d%s points to be won." % [total, " + ???" if mystery else ""],
 		"A shared award gives each winner its points.",
 		"Level on points? Total VP decides.",
 		"The tally stays secret until the end.",

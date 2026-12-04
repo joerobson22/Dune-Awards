@@ -85,6 +85,9 @@ const AWARD_POINTS := {
 }
 ## Points for an award not listed above.
 const DEFAULT_AWARD_POINTS := 1
+## Awards whose points stay hidden as "???" on the opening screen and the
+## tally, until a reveal of their own after every other award is counted.
+const MYSTERY_AWARDS := ["Rhombur-Vernius Special Recognition Award"]
 
 
 # ── Presentation ─────────────────────────────────────────────────────

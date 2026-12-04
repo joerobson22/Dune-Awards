@@ -3,7 +3,9 @@ extends PointsSlide
 ## The closing tally, a callback to the opening "honours at stake" screen.
 ## Each click reveals one award's winner and their points, from the
 ## 1-point awards up to the biggest, while the points table on the right
-## climbs and re-sorts. The Kwisatz Haderach follows.
+## climbs and re-sorts. A mystery award (Config.MYSTERY_AWARDS) comes
+## last: one click reveals what it is worth, the next its winner. The
+## final click crowns the Kwisatz Haderach with the winner's card.
 
 var _score := {}
 var _order := []     # card indices in reveal order: smallest awards first
@@ -29,7 +31,19 @@ func build() -> void:
 	set_note("%d honours to count" % board.cards.size(), "Who leads?",
 		["Click to reveal each winner, from the smallest honours to the greatest."])
 	for k in _order.size():
+		var t: int = board.cards[_order[k]]["tier"]
+		if board.is_masked(t) and (k == 0 or board.cards[_order[k - 1]]["tier"] != t):
+			add_step(_unmask.bind(t, k))
 		add_step(_reveal.bind(k))
+	add_award_card_steps([Points.haderach_award(entries, data)])
+
+
+func _unmask(t: int, k: int) -> void:
+	var e: Dictionary = board.cards[_order[k]]["entry"]
+	var tw := board.unmask(t)
+	set_note("The mystery honour", "Worth %s" % UI.plural(e["points"], "point"),
+		[e["title"], "Who takes it?"], Config.GOLD_BRIGHT)
+	play(tw, func(): board.finish_unmask(t))
 
 
 func _reveal(k: int) -> void:
@@ -71,6 +85,6 @@ func _note_for(e: Dictionary, k: int) -> void:
 	var names := " & ".join(ps.map(func(p): return data.name_of(p)))
 	lines.append(e["title"] + ("  ·  shared, %d points each" % w[ps[0]] if ps.size() > 1 else ""))
 	if k == _order.size() - 1:
-		lines.append("Every honour is counted. The Kwisatz Haderach awaits.")
+		lines.append("Every honour is counted. Next, the Kwisatz Haderach.")
 	set_note(tier, names, lines, data.colour_of(ps[0]) if ps.size() == 1 else Config.SAND,
 		"+%d" % w[ps[0]])

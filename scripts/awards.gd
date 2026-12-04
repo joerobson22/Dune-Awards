@@ -66,10 +66,9 @@ static func running_order(data: GameData) -> Array[Slide]:
 		# ───────────────────────────────────────────────────────────
 
 		# Every award again, winners revealed with their points and a live
-		# points table, then the Kwisatz Haderach: most points overall.
+		# points table. Ends with the Kwisatz Haderach card: most points.
 		# (FinaleSlide.new() shows every winner on one screen, without points.)
 		PointsTallySlide.new(),
-		KwisatzSlide.new(),
 
 		# Leaderboards, the game record and "Add new game". S jumps here.
 		StatsOverviewSlide.new(),

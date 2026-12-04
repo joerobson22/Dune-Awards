@@ -40,7 +40,8 @@ func setup(game_data: GameData, tiers: Array) -> void:
 		var title_px := 30 if t == 0 else 27
 		for e in list:
 			title_px = mini(title_px, _fit(e["title"], UI.Face.SERIF_BOLD, title_px, 18, card_w - PAD * 2))
-		_tiers.append(_make_tier_label(tiers[t]["points"], y, tier_h, t == 0))
+		var label := "???" if tiers[t].get("mystery", false) else str(tiers[t]["points"])
+		_tiers.append(_make_tier_label(label, tiers[t]["points"], y, tier_h, t == 0))
 		for i in list.size():
 			var rect := Rect2(LABEL_W + (i % tier_cols) * (card_w + GAP),
 				y + (i / tier_cols) * (card_h + GAP), card_w, card_h)
@@ -64,7 +65,7 @@ func _card_h(tiers: Array, cols: int) -> float:
 	return minf(MAX_CARD_H, (size.y - gaps) / rows)
 
 
-func _make_tier_label(points: int, y: float, h: float, top: bool) -> Dictionary:
+func _make_tier_label(text: String, points: int, y: float, h: float, top: bool) -> Dictionary:
 	var box := Control.new()
 	box.position = Vector2(0, y)
 	box.size = Vector2(LABEL_W - 24, h)
@@ -74,11 +75,15 @@ func _make_tier_label(points: int, y: float, h: float, top: bool) -> Dictionary:
 	var f := UI.font(UI.Face.NUMBER)
 	var num_h := f.get_height(60)
 	var cap_top := f.get_ascent(60) - 0.7 * 60
-	var n := UI.label(str(points), UI.Face.NUMBER, 60, Color.WHITE if top else Config.GOLD,
+	var n := UI.label(text, UI.Face.NUMBER, 60 if text.is_valid_int() else 40, Color.WHITE if top else Config.GOLD,
 		HORIZONTAL_ALIGNMENT_LEFT)
 	if top:
 		n.material = UI.gold_material()
 	n.position = Vector2(-2, 12 - cap_top)
+	if not text.is_valid_int():
+		# "???" is set smaller, with its top level with the cards.
+		n.position.y = 12 - (f.get_ascent(40) - 0.7 * 40)
+		n.size.y = f.get_height(40)
 	n.size = Vector2(LABEL_W - 24, num_h)
 	box.add_child(n)
 	var e := UI.eyebrow("point" if points == 1 else "points", 12, Config.SAND_DIM)
@@ -92,7 +97,46 @@ func _make_tier_label(points: int, y: float, h: float, top: bool) -> Dictionary:
 	rule.size = Vector2(1, h - 8)
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rule)
-	return {"points": points, "box": box, "rule": rule}
+	return {"points": points, "box": box, "rule": rule, "numeral": n, "cap_top": cap_top, "num_h": num_h}
+
+
+## Is tier t still showing "???"?
+func is_masked(t: int) -> bool:
+	return not _tiers[t]["numeral"].text.is_valid_int()
+
+
+## Turns tier t's "???" into its points, with a flourish. Returns the tween.
+func unmask(t: int) -> Tween:
+	var tier: Dictionary = _tiers[t]
+	var n: Label = tier["numeral"]
+	var tw := create_tween()
+	tw.tween_property(n, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(func(): _set_numeral(t))
+	tw.tween_property(n, "modulate:a", 1.0, 0.5)
+	tw.parallel().tween_property(n, "scale", Vector2.ONE, 0.6).from(Vector2(1.4, 1.4)) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_callback(func():
+		var b: Control = tier["box"]
+		add_child(GoldBurst.new(Rect2(b.position + Vector2(0, 10), Vector2(LABEL_W - 24, 60)), 120)))
+	return tw
+
+
+## The end state of unmask(t), for a click that skips the animation.
+func finish_unmask(t: int) -> void:
+	_set_numeral(t)
+	var n: Label = _tiers[t]["numeral"]
+	n.modulate.a = 1.0
+	n.scale = Vector2.ONE
+
+
+func _set_numeral(t: int) -> void:
+	var tier: Dictionary = _tiers[t]
+	var n: Label = tier["numeral"]
+	n.text = str(tier["points"])
+	n.add_theme_font_size_override("font_size", 60)
+	n.position.y = 12 - tier["cap_top"]
+	n.size.y = tier["num_h"]
+	n.pivot_offset = Vector2(24, tier["num_h"] * 0.5)
 
 
 func _make_card(e: Dictionary, r: Rect2, tier: int, title_px: int) -> Dictionary:

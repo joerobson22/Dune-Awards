@@ -32,7 +32,8 @@ static func _entry(a: Dictionary) -> Dictionary:
 	else:
 		for p in a["winners"]:
 			winners[p] = pts
-	var e := {"title": a["title"], "about": a.get("about", ""), "points": pts, "winners": winners}
+	var e := {"title": a["title"], "about": a.get("about", ""), "points": pts, "winners": winners,
+		"mystery": key in Config.MYSTERY_AWARDS}
 	if a.has("per"):
 		e["per"] = a["per"]
 	return e
@@ -59,14 +60,54 @@ static func totals(list: Array, players: Array) -> Dictionary:
 
 
 ## Entries grouped by what they are worth, highest first:
-##   [{points, entries: [...]}]. Running order is kept within a tier.
+##   [{points, entries: [...], mystery}]. Running order is kept within a
+## tier. Mystery awards (Config.MYSTERY_AWARDS) share a "???" tier at the
+## top, so their value can't be read from which row they sit in.
 static func tiers(list: Array) -> Array:
 	var by := {}
+	var hidden := []
 	for e in list:
+		if e["mystery"]:
+			hidden.append(e)
+			continue
 		if not by.has(e["points"]):
 			by[e["points"]] = []
 		by[e["points"]].append(e)
 	var values := by.keys()
 	values.sort()
 	values.reverse()
-	return values.map(func(v): return {"points": v, "entries": by[v]})
+	var out := values.map(func(v): return {"points": v, "entries": by[v], "mystery": false})
+	if not hidden.is_empty():
+		var top := 0
+		for e in hidden:
+			top = maxi(top, e["points"])
+		out.push_front({"points": top, "entries": hidden, "mystery": true})
+	return out
+
+
+## The Kwisatz Haderach: everyone ranked by points, level points split
+## by total VP across every game (as for the other awards).
+static func ranking(list: Array, data: GameData) -> Array:
+	return data.rank(totals(list, data.players), data.total_vp())
+
+
+## The Haderach as an award card: {title, winners, stat, note}.
+static func haderach_award(list: Array, data: GameData) -> Dictionary:
+	var r := ranking(list, data)
+	var winners: Array = r.filter(func(x): return x["rank"] == 1).map(func(x): return x["player"])
+	var top: int = r[0]["value"]
+	var note := "Most points from tonight's honours"
+	var next: Dictionary = {}
+	for x in r:
+		if x["rank"] != 1:
+			next = x
+			break
+	if winners.size() > 1:
+		note = "Level on points and total VP"
+	elif not next.is_empty() and next["value"] == top:
+		note = "Level on points with %s, ahead on total VP (%d to %d)" \
+			% [data.name_of(next["player"]), r[0]["tiebreak"], next["tiebreak"]]
+	elif not next.is_empty():
+		note = "%s clear of %s" % [UI.plural(top - next["value"], "point"), data.name_of(next["player"])]
+	return {"title": "Kwisatz Haderach", "winners": winners,
+		"stat": UI.plural(top, "point"), "note": note}
