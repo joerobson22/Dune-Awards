@@ -50,7 +50,9 @@ static func running_order(data: GameData) -> Array[Slide]:
 		_mode_award(data, "Uprising", "Imperium Lord"),
 		
 		LeaderAwardsSlide.new(["Baron", "Rabban", "Paul", "Leto", "Ariana", "Memnon", "Ilban"], "Base Leader Award"),
-		LeaderAwardsSlide.new(["Ilesa", "Armand", "Tessia", "Rhombur", "Yuna", "Hundro"], "Rhombur-Vernius Special Recognition Award"),
+		# Second award on this slide: best win rate as Rhombur (3+ games).
+		LeaderAwardsSlide.new(["Ilesa", "Armand", "Tessia", "Rhombur", "Yuna", "Hundro"], "IX Leader Award",
+			["Rhombur"], "Rhombur-Vernius Special Recognition Award"),
 		LeaderAwardsSlide.new(["Muad'Dib", "Corrino", "Irulan", "Margot", "Feyd-Rautha", "Gurney", "Amber", "Staban", "Jessica"], "Uprising Leader Award"),
 
 		# ── Add new award slides here ──────────────────────────────

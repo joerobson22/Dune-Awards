@@ -85,7 +85,7 @@ func get_awards() -> Array:
 	var winners: Array = r.filter(func(x): return x["rank"] == 1).map(func(x): return x["player"])
 	var awards := [{"title": title, "winners": winners,
 		"stat": "best win rate with %d of %d leaders" % [int(r[0]["value"]), leaders.size()],
-		"about": "Best win rate with the most of %d leaders" % leaders.size()}]
+		"about": "Best win rates across %d leaders" % leaders.size()}]
 	var single := _single_leader_award()
 	if not single.is_empty():
 		awards.append(single)
@@ -132,8 +132,10 @@ func _single_leader_award() -> Dictionary:
 	var winners: Array = r.filter(func(x): return x["rank"] == 1).map(func(x): return x["player"])
 	var top: Dictionary = best[winners[0]]
 	var pct := roundi(top["rate"] * 100)
-	var min_note := "Best win rate with one leader  ·  at least %s" % UI.plural(single_min_games, "game")
-	var about := "Best win rate with a single leader"
+	# One leader listed (e.g. Rhombur): name them rather than "one leader".
+	var with_text: String = "as " + single_leaders[0] if single_leaders.size() == 1 else "with one leader"
+	var min_note := "Best win rate %s  ·  at least %s" % [with_text, UI.plural(single_min_games, "game")]
+	var about := "Best win rate %s (%d+ games)" % [with_text, single_min_games]
 	if winners.size() == 1:
 		return {"title": single_title, "winners": winners,
 			"stat": "%d%% as %s  ·  %d of %d won" % [pct, _leaders_text(top["leaders"]), top["wins"], top["plays"]],
@@ -141,7 +143,7 @@ func _single_leader_award() -> Dictionary:
 	# Shared: say who did it with which leader on the card's note line.
 	var who := winners.map(func(p): return "%s as %s" % [data.name_of(p), _leaders_text(best[p]["leaders"])])
 	return {"title": single_title, "winners": winners,
-		"stat": "%d%% with one leader  ·  %d of %d won" % [pct, top["wins"], top["plays"]],
+		"stat": "%d%% %s  ·  %d of %d won" % [pct, with_text, top["wins"], top["plays"]],
 		"note": "  ·  ".join(who), "about": about}
 
 

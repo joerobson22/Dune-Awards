@@ -74,7 +74,7 @@ func get_awards() -> Array:
 func get_scored_awards() -> Array:
 	var n := _numeric_stats().size()
 	return get_awards() + [{"title": "Each core stat", "points_key": "Each core stat",
-		"about": "%d stats, scored for each one you lead" % n,
+		"about": "A point per stat led, %d in all" % n,
 		"counts": _final_points(), "per": n}]
 
 

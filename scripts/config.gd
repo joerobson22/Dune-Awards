@@ -58,7 +58,7 @@ const SINGLE_LEADER_MIN_GAMES := 3
 ## a warning saying which one).
 ## A shared award gives every winner the full points.
 const AWARD_POINTS := {
-	# The special one
+	# The special one: best win rate as Rhombur
 	"Rhombur-Vernius Special Recognition Award": 10,
 	# The long war: the two big honours
 	"Lisan Al-Gaib": 5,       # most wins
@@ -68,6 +68,7 @@ const AWARD_POINTS := {
 	"Treachery": 3,           # most VP in one game
 	"Muad'Dib": 3,            # most core stats led
 	"Base Leader Award": 3,
+	"IX Leader Award": 3,
 	"Uprising Leader Award": 3,
 	"Master of One": 3,       # optional single-leader award (README section 4)
 	"Duke of Arrakis": 3,     # most wins in Dune: Imperium

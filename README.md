@@ -60,7 +60,7 @@ Presentation clickers send Page Up and Page Down, so they work too.
 | 9 | **Shai Hulud**, with **Treachery** | 1: play every game live. 2–3: one award card each |
 | 10 | *Part three: The four boxes* | |
 | 11–14 | **Duke of Arrakis**, **Leader of IX**, **Tleilax Master**, **Imperium Lord** | 4th, 3rd, 2nd, then 1st place, one per click |
-| 15–17 | **Base Leader Award**, **Rhombur-Vernius Special Recognition Award** (the Ix leaders), **Uprising Leader Award** | One leader per click, then the award card |
+| 15–17 | **Base Leader Award**, **IX Leader Award** with the **Rhombur-Vernius Special Recognition Award**, **Uprising Leader Award** | One leader per click, then the award card(s) |
 | 18 | **The tally**: every award again, winners and points revealed one by one | One award per click, 1-point awards first |
 | 19 | **Kwisatz Haderach**: most points overall | 4th, 3rd, 2nd, then 1st place |
 | Last | **Stats overview**: leaderboards, every game, and "Add new game" | Press S to jump here |
@@ -97,6 +97,9 @@ for the base game). Each cell is a player's win rate with that leader.
 - Level rates go to the player with more wins, then share the point.
 - A leader nobody has won with (Ilban, so far) scores no point.
 - Most points takes the Leader Award.
+- The IX slide also gives the **Rhombur-Vernius Special Recognition Award**: the best win rate
+  as Rhombur, among players with at least 3 Rhombur games (`SINGLE_LEADER_MIN_GAMES`). Its
+  card follows the IX Leader Award card.
 
 **The live wins chart (slide 8).** A line per player grows game by game. The leaderboard
 beside it re-sorts as the lead changes.
@@ -365,9 +368,9 @@ The current weights:
 
 | Points | Awards |
 |---|---|
-| 10 | Rhombur-Vernius Special Recognition Award |
+| 10 | Rhombur-Vernius Special Recognition Award (best win rate as Rhombur, 3+ games) |
 | 5 | Lisan Al-Gaib (most wins), Shai Hulud (most VP) |
-| 3 | Points the Way, Treachery, Muad'Dib, the four box awards, the Base and Uprising Leader Awards |
+| 3 | Points the Way, Treachery, Muad'Dib, the four box awards, the Base, IX and Uprising Leader Awards |
 | 1 | Chaumurky, the three silly awards, and each core stat led |
 
 ---

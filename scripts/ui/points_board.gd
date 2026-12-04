@@ -36,11 +36,15 @@ func setup(game_data: GameData, tiers: Array) -> void:
 		var card_w := (area_w - GAP * (tier_cols - 1)) / tier_cols
 		var rows := ceili(list.size() / float(tier_cols))
 		var tier_h := rows * card_h + (rows - 1) * GAP
+		# One title size per tier, so a long name doesn't stand out smaller.
+		var title_px := 30 if t == 0 else 27
+		for e in list:
+			title_px = mini(title_px, _fit(e["title"], UI.Face.SERIF_BOLD, title_px, 18, card_w - PAD * 2))
 		_tiers.append(_make_tier_label(tiers[t]["points"], y, tier_h, t == 0))
 		for i in list.size():
 			var rect := Rect2(LABEL_W + (i % tier_cols) * (card_w + GAP),
 				y + (i / tier_cols) * (card_h + GAP), card_w, card_h)
-			cards.append(_make_card(list[i], rect, t))
+			cards.append(_make_card(list[i], rect, t, title_px))
 		y += tier_h + TIER_GAP
 
 
@@ -91,13 +95,13 @@ func _make_tier_label(points: int, y: float, h: float, top: bool) -> Dictionary:
 	return {"points": points, "box": box, "rule": rule}
 
 
-func _make_card(e: Dictionary, r: Rect2, tier: int) -> Dictionary:
+func _make_card(e: Dictionary, r: Rect2, tier: int, title_px: int) -> Dictionary:
 	var st := UI.panel_style(Config.GOLD, 0.45 if tier == 0 else 0.22, 0.85)
 	st.shadow_size = 8
 	var panel := UI.panel(r, st)
+	panel.clip_contents = true
 	add_child(panel)
 	var inner_w := r.size.x - PAD * 2
-	var title_px := _fit(e["title"], UI.Face.SERIF_BOLD, 30 if tier == 0 else 27, 18, inner_w)
 	var title_h := UI.font(UI.Face.SERIF_BOLD).get_height(title_px)
 	var line_h := UI.font(UI.Face.ITALIC).get_height(22)
 	var tuck := 6.0
@@ -109,7 +113,8 @@ func _make_card(e: Dictionary, r: Rect2, tier: int) -> Dictionary:
 	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	panel.add_child(t)
 	var line_y := y0 + title_h - tuck
-	var about := UI.label(e["about"], UI.Face.ITALIC, 22, Config.SAND_DIM)
+	# Shrink a long line a little before trimming it.
+	var about := UI.label(e["about"], UI.Face.ITALIC, _fit(e["about"], UI.Face.ITALIC, 22, 19, inner_w - 2), Config.SAND_DIM)
 	about.position = Vector2(PAD + 1, line_y)
 	about.size = Vector2(inner_w, line_h)
 	about.clip_text = true
