@@ -77,7 +77,12 @@ func _make_panel(a: Dictionary, rect: Rect2) -> Dictionary:
 	e.position = Vector2(pad, 30)
 	e.size = Vector2(rect.size.x - pad * 2, 22)
 	panel.add_child(e)
-	var t := UI.label(a["title"].to_upper(), UI.Face.DISPLAY, 26, Config.GOLD, HORIZONTAL_ALIGNMENT_LEFT, 3)
+	# Shrink the title to fit a narrow panel (four honours side by side).
+	var title_px := 26
+	while title_px > 16 and UI.font(UI.Face.DISPLAY, 3).get_string_size(a["title"].to_upper(),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, title_px).x > rect.size.x - pad * 2:
+		title_px -= 1
+	var t := UI.label(a["title"].to_upper(), UI.Face.DISPLAY, title_px, Config.GOLD, HORIZONTAL_ALIGNMENT_LEFT, 3)
 	t.position = Vector2(pad - 2, 58)
 	t.size = Vector2(rect.size.x - pad * 2, 44)
 	panel.add_child(t)
@@ -125,6 +130,10 @@ func _make_panel(a: Dictionary, rect: Rect2) -> Dictionary:
 		body.add_child(bar)
 		var detail: String = a["detail"].call(p) if a.has("detail") else ""
 		var name_size := 40 if first else 32
+		# Shrink a long name a little before it is trimmed.
+		while name_size > 26 and UI.font(UI.Face.SERIF_BOLD).get_string_size(data.name_of(p),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > rect.size.x - pad * 2 - 110:
+			name_size -= 1
 		var nh := UI.font(UI.Face.SERIF_BOLD).get_height(name_size)
 		var dh := UI.font(UI.Face.ITALIC).get_height(22) if detail != "" else 0.0
 		var ny := y + (row_h - (nh + dh - (6.0 if detail != "" else 0.0))) * 0.5

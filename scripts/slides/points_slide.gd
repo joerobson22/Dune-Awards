@@ -70,15 +70,22 @@ func set_note(eyebrow: String, big: String, lines: Array, big_colour := Config.S
 		w -= UI.font(UI.Face.NUMBER).get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x + 20
 	var f := UI.font(UI.Face.SERIF_BOLD)
 	var px := 44
-	while px > 26 and f.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > w:
+	while px > 30 and f.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > w:
 		px -= 2
 	var b := UI.label(big, UI.Face.SERIF_BOLD, px, big_colour)
 	b.position = Vector2(pad - 1, 52)
 	b.size = Vector2(w, 58)
-	b.clip_text = true
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	note.add_child(b)
 	var y := 116.0
+	# Still too long (an award's full name): two lines, the rest move down.
+	if f.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > w:
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.max_lines_visible = 2
+		b.size.y = f.get_height(px) * 2 + 4
+		y += b.size.y - 58
+	else:
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	note.add_child(b)
 	w = RIGHT_W - pad * 2
 	for line in lines:
 		var l := UI.label(line, UI.Face.ITALIC, 24, Config.SAND_DIM)

@@ -18,6 +18,8 @@ static func running_order(data: GameData) -> Array[Slide]:
 		HonoursSlide.new([      # silly awards
 			{"eyebrow": "Fed to the worm", "title": "Most 4th places",
 				"values": data.finishes(4), "unit": "4th place"},
+			{"eyebrow": "Bronze, again", "title": "Most 3rd places",
+				"values": data.finishes(3), "unit": "3rd place"},
 			{"eyebrow": "So close, so far", "title": "Most 2nd places",
 				"values": data.finishes(2), "unit": "2nd place"},
 			{"eyebrow": "A bad day on Arrakis", "title": "Lowest VP finish",

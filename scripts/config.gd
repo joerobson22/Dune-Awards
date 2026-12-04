@@ -79,14 +79,16 @@ const AWARD_POINTS := {
 	"Chaumurky": 1,           # most tie-breaker wins
 	"Most 4th places": 1,
 	"Most 2nd places": 1,
+	"Most 3rd places": 1,
 	"Lowest VP finish": 1,
 	## Each core stat on the Muad'Dib slide. Leading 4 stats earns 4 times this.
 	"Each core stat": 1,
 }
 ## Points for an award not listed above.
 const DEFAULT_AWARD_POINTS := 1
-## Awards whose points stay hidden as "???" on the opening screen and the
-## tally, until a reveal of their own after every other award is counted.
+## Awards whose name stays hidden as "???" on the opening screen and the
+## tally (their points still show), until a reveal of their own after
+## every other award is counted.
 const MYSTERY_AWARDS := ["Rhombur-Vernius Special Recognition Award"]
 
 

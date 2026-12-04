@@ -60,29 +60,17 @@ static func totals(list: Array, players: Array) -> Dictionary:
 
 
 ## Entries grouped by what they are worth, highest first:
-##   [{points, entries: [...], mystery}]. Running order is kept within a
-## tier. Mystery awards (Config.MYSTERY_AWARDS) share a "???" tier at the
-## top, so their value can't be read from which row they sit in.
+##   [{points, entries: [...]}]. Running order is kept within a tier.
 static func tiers(list: Array) -> Array:
 	var by := {}
-	var hidden := []
 	for e in list:
-		if e["mystery"]:
-			hidden.append(e)
-			continue
 		if not by.has(e["points"]):
 			by[e["points"]] = []
 		by[e["points"]].append(e)
 	var values := by.keys()
 	values.sort()
 	values.reverse()
-	var out := values.map(func(v): return {"points": v, "entries": by[v], "mystery": false})
-	if not hidden.is_empty():
-		var top := 0
-		for e in hidden:
-			top = maxi(top, e["points"])
-		out.push_front({"points": top, "entries": hidden, "mystery": true})
-	return out
+	return values.map(func(v): return {"points": v, "entries": by[v]})
 
 
 ## The Kwisatz Haderach: everyone ranked by points, level points split
