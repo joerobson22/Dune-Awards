@@ -11,7 +11,8 @@ extends Slide
 ##    tiebreak (optional): player -> number that splits level scores,
 ##    detail (optional):  func(player) -> String shown under the name,
 ##    format (optional):  func(value) -> String for the number shown,
-##    summary (optional): func(player) -> String for the finale card}
+##    summary (optional): func(player) -> String for the finale card,
+##    about (optional):   line on the "honours at stake" screen; the eyebrow if not set}
 
 var awards: Array = []
 var header := {}
@@ -30,7 +31,8 @@ func get_awards() -> Array:
 		var winners: Array = r.filter(func(x): return x["rank"] == 1).map(func(x): return x["player"])
 		var stat: String = a["summary"].call(r[0]["player"]) if a.has("summary") \
 			else _value_text(a, r[0]["player"], r[0]["value"], true)
-		out.append({"title": a["title"], "winners": winners, "stat": stat})
+		out.append({"title": a["title"], "winners": winners, "stat": stat,
+			"about": a.get("about", a.get("eyebrow", ""))})
 	return out
 
 

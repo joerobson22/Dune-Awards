@@ -1,7 +1,7 @@
 class_name Config
 extends RefCounted
 ## ════════════════════════════════════════════════════════════════════
-##  SETTINGS — data files, timings, colours and fonts in one place.
+##  SETTINGS — data files, award points, timings, colours and fonts.
 ##  Change a value here and every slide picks it up.
 ##  (The running order of the awards lives in scripts/awards.gd.)
 ## ════════════════════════════════════════════════════════════════════
@@ -43,6 +43,47 @@ const TIEBREAK_ORDER := ["spice", "solari", "water"]
 ## the best single-leader win rate (LeaderAwardsSlide's second award).
 ## Stops one lucky game at 100% from taking it. A slide can override it.
 const SINGLE_LEADER_MIN_GAMES := 3
+
+
+# ── Award points ─────────────────────────────────────────────────────
+## ★ WHAT EACH AWARD IS WORTH ★
+## Every award gives its winner points. Most points at the close of the
+## ceremony takes the Kwisatz Haderach. To change a weighting, change the
+## number next to the award's name. The opening "honours at stake" screen
+## and the closing tally group awards by these numbers, so a new value
+## (say 2) gets its own row on both screens.
+##
+## Names must match the award title shown on screen. A slide's award
+## that is missing here is worth DEFAULT_AWARD_POINTS (and Godot prints
+## a warning saying which one).
+## A shared award gives every winner the full points.
+const AWARD_POINTS := {
+	# The special one
+	"Rhombur-Vernius Special Recognition Award": 10,
+	# The long war: the two big honours
+	"Lisan Al-Gaib": 5,       # most wins
+	"Shai Hulud": 5,          # most victory points
+	# Feats and the four boxes
+	"Points the Way": 3,      # longest win streak
+	"Treachery": 3,           # most VP in one game
+	"Muad'Dib": 3,            # most core stats led
+	"Base Leader Award": 3,
+	"Uprising Leader Award": 3,
+	"Master of One": 3,       # optional single-leader award (README section 4)
+	"Duke of Arrakis": 3,     # most wins in Dune: Imperium
+	"Leader of IX": 3,        # most wins in Rise of Ix
+	"Tleilax Master": 3,      # most wins in Immortality
+	"Imperium Lord": 3,       # most wins in Uprising
+	# Small honours
+	"Chaumurky": 1,           # most tie-breaker wins
+	"Most 4th places": 1,
+	"Most 2nd places": 1,
+	"Lowest VP finish": 1,
+	## Each core stat on the Muad'Dib slide. Leading 4 stats earns 4 times this.
+	"Each core stat": 1,
+}
+## Points for an award not listed above.
+const DEFAULT_AWARD_POINTS := 1
 
 
 # ── Presentation ─────────────────────────────────────────────────────

@@ -106,10 +106,12 @@ func get_awards() -> Array:
 	return [
 		{"title": "Shai Hulud", "winners": top,
 			"stat": "%d victory points" % totals[0]["value"],
-			"note": "An average of %.1f a game, over %d games" % [float(totals[0]["value"]) / _games_played(top[0]), _games_played(top[0])]},
+			"note": "An average of %.1f a game, over %d games" % [float(totals[0]["value"]) / _games_played(top[0]), _games_played(top[0])],
+			"about": "Most victory points"},
 		{"title": "Treachery", "winners": traitors,
 			"stat": "%d VP in a single game" % single[0]["value"],
-			"note": "As %s, in game %d (%s)" % [bg["leader"], bg["game"], data.expansion_name(g["expansion"])]},
+			"note": "As %s, in game %d (%s)" % [bg["leader"], bg["game"], data.expansion_name(g["expansion"])],
+			"about": "Most VP in a single game"},
 	]
 
 

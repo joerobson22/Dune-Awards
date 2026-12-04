@@ -119,11 +119,14 @@ func get_awards() -> Array:
 	return [
 		{"title": "Lisan Al-Gaib", "winners": top,
 			"stat": "%s from %d games" % [UI.plural(most[0]["value"], "win"), data.games.size()],
-			"note": "Most often victorious as %s" % data.favourite_winning_leader(top[0])},
+			"note": "Most often victorious as %s" % data.favourite_winning_leader(top[0]),
+			"about": "Most wins"},
 		{"title": "Points the Way", "winners": streakers,
 			"stat": "%d wins in a row" % s0["length"],
-			"note": "Games %d to %d, unbroken" % [s0["first"], s0["last"]]},
+			"note": "Games %d to %d, unbroken" % [s0["first"], s0["last"]],
+			"about": "Longest win streak"},
 		{"title": "Chaumurky", "winners": tiers,
 			"stat": UI.plural(ties[0]["value"], "tie-breaker win"),
-			"note": "Won on " + ", ".join(how_text)},
+			"note": "Won on " + ", ".join(how_text),
+			"about": "Most tie-breaker wins"},
 	]

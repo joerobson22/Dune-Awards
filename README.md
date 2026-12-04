@@ -50,52 +50,62 @@ Presentation clickers send Page Up and Page Down, so they work too.
 | # | Slide | Clicks |
 |---|---|---|
 | 1 | Title | |
-| 2 | *Part one: The players* | |
-| 3 | **Favourite alliances**: a column each for Emperor, Spacing Guild, Bene Gesserit, Fremen | One alliance per click |
-| 4 | **Silly awards**: most 4th places, most 3rd places, lowest VP finish | One award per click |
-| 5 | **Muad'Dib**: a point for leading each core stat | One stat per click, then the award card |
-| 6 | **Leader Award**: a point for the best win rate with each base leader | One leader per click, then the award card |
-| 7 | **Loyal to the end**: **Na-Baron** (most wins as the Baron) and **Prince of Ix** (best win rate as Rhombur) | One award per click |
-| 8 | *Part two: The long war* | |
-| 9 | **Lisan Al-Gaib**, with **Points the Way** and **Chaumurky** | 1: play all 53 games live. 2–4: one award card each |
-| 10 | **Shai Hulud**, with **Treachery** | 1: play all games live. 2–3: one award card each |
-| 11 | *Part three: The four boxes* | |
-| 12–15 | **Duke of Arrakis**, **Leader of IX**, **Tleilax Master**, **Imperium Lord** | 4th, 3rd, 2nd, then 1st place, one per click |
-| 16 | The spice must flow: every winner on one screen | |
+| 2 | **The honours at stake**: every award and its points, in rows of 10, 5, 3 and 1 | |
+| 3 | *Part one: The players* | |
+| 4 | **Favourite alliances**: a column each for Emperor, Spacing Guild, Bene Gesserit, Fremen | One alliance per click |
+| 5 | **Silly awards**: most 4th places, most 2nd places, lowest VP finish | One award per click |
+| 6 | **Muad'Dib**: a point for leading each core stat | One stat per click, then the award card |
+| 7 | *Part two: The long war* | |
+| 8 | **Lisan Al-Gaib**, with **Points the Way** and **Chaumurky** | 1: play every game live. 2–4: one award card each |
+| 9 | **Shai Hulud**, with **Treachery** | 1: play every game live. 2–3: one award card each |
+| 10 | *Part three: The four boxes* | |
+| 11–14 | **Duke of Arrakis**, **Leader of IX**, **Tleilax Master**, **Imperium Lord** | 4th, 3rd, 2nd, then 1st place, one per click |
+| 15–17 | **Base Leader Award**, **Rhombur-Vernius Special Recognition Award** (the Ix leaders), **Uprising Leader Award** | One leader per click, then the award card |
+| 18 | **The tally**: every award again, winners and points revealed one by one | One award per click, 1-point awards first |
+| 19 | **Kwisatz Haderach**: most points overall | 4th, 3rd, 2nd, then 1st place |
 | Last | **Stats overview**: leaderboards, every game, and "Add new game" | Press S to jump here |
 
-**Favourite alliances (slide 3).** Each column fills with the players whose favourite it
+**Points and the Kwisatz Haderach.** Every award is worth points; section 5 shows how to
+change them. The points are kept secret while the awards are handed out.
+- **The honours at stake (slide 2)** lists every award, grouped by its points, highest first.
+  The points table on the right shows "?" for everyone.
+- **The tally (slide 18)** is the same screen again. Each click fills in one award's winner
+  and "+N", starting with the 1-point awards and ending with the biggest. The table on the
+  right adds the points and re-sorts as the lead changes.
+- **Kwisatz Haderach (slide 19)** goes to the most points. Level on points? Total VP across
+  every game decides, as for the other awards.
+- A shared award gives each winner the full points. Each core stat led on the Muad'Dib slide
+  scores its own points, on top of the Muad'Dib award itself.
+
+**Favourite alliances (slide 4).** Each column fills with the players whose favourite it
 was, from the "Fave Alliance" row of `core_stats.csv`. An alliance nobody picked says "No one".
 - The emblems are drawn by the program. The game's own art can't go in a public repo.
 - To use real icons, drop `emperor.png`, `spacing_guild.png`, `bene_gesserit.png` and
   `fremen.png` into `assets/alliances/`. Square PNGs with transparency look best.
 
-**Silly awards (slide 4).** Each panel lists all four players, with the "winner" lit gold.
+**Silly awards (slide 5).** Each panel lists all four players, with the "winner" lit gold.
 Lowest VP finish names the leader and game number under each score.
 
-**Muad'Dib (slide 5).** Every number in `core_stats.csv` becomes a tile. Each click names
+**Muad'Dib (slide 6).** Every number in `core_stats.csv` becomes a tile. Each click names
 that stat's leader and gives them a point in the table. Ties give everyone tied a point.
 Highest wins by default. Swordmaster and High Council rounds go to the lowest number,
 because getting them earlier is better. Section 4 shows how to change this.
 
-**Leader Award (slide 6).** A row per leader: Baron, Rabban, Paul, Leto, Ariana, Memnon,
-Ilban. Each cell is a player's win rate with that leader.
+**Leader Awards (slides 15–17).** One table per box, a row per leader (Baron, Rabban, Paul...
+for the base game). Each cell is a player's win rate with that leader.
 - Each click reveals a leader. The best rate is lit gold and scores a point.
 - Level rates go to the player with more wins, then share the point.
 - A leader nobody has won with (Ilban, so far) scores no point.
 - Most points takes the Leader Award.
 
-**Loyal to the end (slide 7).** Two honours for sticking with one leader. Na-Baron counts
-wins as the Baron; level counts go to whoever played him fewer times.
-
-**The live wins chart (slide 9).** A line per player grows game by game. The leaderboard
+**The live wins chart (slide 8).** A line per player grows game by game. The leaderboard
 beside it re-sorts as the lead changes.
 - A win that extends a streak flashes **gold**, labelled "3 IN A ROW".
 - A tie-breaker win flashes the colour of the method: **spice** orange, **solari** silver,
   **water** blue, **Chaumurky** purple. These match the cell colours in the spreadsheet.
 - The Tie-breaks column keeps a coloured dot for each one.
 
-**The live VP chart (slide 10).** Running total VPs per player. Each new single-game record
+**The live VP chart (slide 9).** Running total VPs per player. Each new single-game record
 flashes red: that is the Treachery race.
 
 **Stats overview (last slide).** Not part of the reveal: it is for looking things up, and for
@@ -229,7 +239,8 @@ Optional keys:
 - `"detail"`: a function that returns a small line under each name.
 - `"show_top"`: how many places to reveal (default 4).
 
-The award also appears on the finale slide automatically.
+The award also appears on the opening and tally screens automatically. Give it points in
+`AWARD_POINTS` (section 5), or it is worth 1.
 
 **Ready-made scores** (in `scripts/game_data.gd`). Each one takes an optional expansion code,
 e.g. `data.wins("IX")`:
@@ -263,7 +274,8 @@ Inside a slide:
 - `add_step(func)` queues something to happen on the next click.
 - `play(tween, on_skip)` registers a long animation, so a click finishes it, not skips it.
 - `add_award_card_steps(get_awards())` adds the gold winner cards.
-- `get_awards()` returns what the finale lists.
+- `get_awards()` returns the slide's awards. These score points and appear on the opening and
+  tally screens. Add `"about": "Most wins"` to each for the line under its name there.
 - `build()` runs again whenever the slide is shown, e.g. after going back. Keep what it
   makes in vars starting with `_`: lists, maps and node links there are emptied first.
 
@@ -279,7 +291,7 @@ To tell a new story game by game, extend `RaceSlide` the way `wins_race_slide.gd
 These take their settings in `awards.gd`, so most changes need no new file.
 
 **`HonoursSlide.new([...], {heading})`**: two to four award panels side by side. The silly
-awards and "Loyal to the end" both use it. Each entry:
+awards use it. Each entry:
 ```gdscript
 {"eyebrow": "Fed to the worm", "title": "Most 4th places",
     "values": data.finishes(4), "unit": "4th place"},
@@ -290,6 +302,7 @@ The heading is `{"eyebrow": ..., "title": ..., "subtitle": ...}`. Optional entry
 - `"detail": func(p): ...` for a line under each name.
 - `"format": func(v): ...` to show the number differently, e.g. as a percentage.
 - `"summary": func(p): ...` for the line on the finale card.
+- `"about": "..."` for the line on the opening screen (the eyebrow is used if not set).
 
 **`CoreStatsSlide.new({...})`**: the Muad'Dib slide.
 - `"labels"`: stat name in the CSV → name on screen, e.g. `"Avg. SMF": "Spice Must Flow"`.
@@ -321,7 +334,45 @@ SectionSlide.new("Part three", "The leaders", "Who we trusted, and who betrayed 
 
 ---
 
-## 5. Changing the look
+## 5. Award points
+
+Every award is worth points, and the most points takes the **Kwisatz Haderach**. The points
+live in one list at the top of **`scripts/config.gd`**, under *Award points*:
+
+```gdscript
+const AWARD_POINTS := {
+	"Rhombur-Vernius Special Recognition Award": 10,
+	"Lisan Al-Gaib": 5,       # most wins
+	"Shai Hulud": 5,          # most victory points
+	"Points the Way": 3,      # longest win streak
+	...
+	"Each core stat": 1,
+}
+```
+
+**To change what an award is worth**, change its number and run the show again. For example,
+to make Treachery worth 5, change `"Treachery": 3,` to `"Treachery": 5,`.
+- The opening and tally screens sort awards into rows by these numbers. A new number, such
+  as 2, gets its own row, in order.
+- `"Each core stat"` is what leading one core stat is worth. Leading 4 stats scores 4 times it.
+- The name must match the award's title exactly, capitals and spaces included. An award
+  missing from the list is worth `DEFAULT_AWARD_POINTS` (1), and Godot's Output panel shows a
+  warning that names it.
+- **Renaming an award** in `awards.gd` (for example a leader slide's title)? Rename it in
+  `AWARD_POINTS` too.
+
+The current weights:
+
+| Points | Awards |
+|---|---|
+| 10 | Rhombur-Vernius Special Recognition Award |
+| 5 | Lisan Al-Gaib (most wins), Shai Hulud (most VP) |
+| 3 | Points the Way, Treachery, Muad'Dib, the four box awards, the Base and Uprising Leader Awards |
+| 1 | Chaumurky, the three silly awards, and each core stat led |
+
+---
+
+## 6. Changing the look
 
 Everything visual lives in **`scripts/config.gd`**:
 
@@ -347,7 +398,7 @@ The canvas is a fixed 1920 × 1080 and scales to any screen; other shapes get th
 
 ---
 
-## 6. Project map
+## 7. Project map
 
 ```
 project.godot                 open this in Godot
@@ -361,7 +412,8 @@ data/
 assets/alliances/             optional alliance icons (see section 2)
 scripts/
   awards.gd                   ★ the running order: add awards here
-  config.gd                   ★ colours, fonts, timings, file paths
+  config.gd                   ★ award points, colours, fonts, timings, file paths
+  points.gd                   adds up every award's points for the Kwisatz Haderach
   game_data.gd                loads the CSVs; all the stats functions
   main.gd                     the show: input, slide changes, footer
   slides/
@@ -369,17 +421,21 @@ scripts/
     title_slide.gd            opening title
     section_slide.gd          "Part one / Part two" dividers
     fave_alliance_slide.gd    favourite alliances, one column each
-    honours_slide.gd          side-by-side honours: silly awards, Loyal to the end
+    points_slide.gd           shared layout for the two points screens
+    points_at_stake_slide.gd  opening: every award and its points
+    points_tally_slide.gd     closing: winners and points, with a live table
+    kwitsatz_slide.gd         Kwisatz Haderach: most points overall
+    honours_slide.gd          side-by-side honours: the silly awards
     core_stats_slide.gd       Muad'Dib: a point per core stat
-    leader_awards_slide.gd    Leader Award: a point per leader
+    leader_awards_slide.gd    Leader Awards: a point per leader
     race_slide.gd             shared layout for the live chart slides
     wins_race_slide.gd        Lisan Al-Gaib, Points the Way, Chaumurky
     vp_race_slide.gd          Shai Hulud, Treachery
     ranking_reveal_slide.gd   reusable 4th-to-1st reveal
-    finale_slide.gd           all winners
+    finale_slide.gd           all winners on one screen (not in the show; see awards.gd)
     stats_overview_slide.gd   stats overview, game record, "Add new game", "Change core stats"
     example_custom_slide.gd   template for a slide of your own (not in the show)
-  ui/                         building blocks: chart, leaderboard, award card,
+  ui/                         building blocks: chart, leaderboard, award card, points board,
                               alliance emblems, gold sparks, desert background, fonts,
                               form_dialog.gd (shared pop-up form), add_game_dialog.gd,
                               core_stats_dialog.gd
@@ -388,7 +444,7 @@ fonts/                        Michroma, Cormorant Garamond, Cinzel (SIL Open Fon
 
 ---
 
-## 7. If something goes wrong
+## 8. If something goes wrong
 
 - **"The ceremony could not start"**: the message names the CSV line at fault. Usually a
   `game` or `vp` cell is not a whole number.

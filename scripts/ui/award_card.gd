@@ -65,11 +65,16 @@ func show_award(info: Dictionary) -> void:
 	var title_text: String = info["title"].to_upper()
 	var title_px := 50
 	var tf := UI.font(UI.Face.DISPLAY, 6)
-	while title_px > 30 and tf.get_string_size(title_text, HORIZONTAL_ALIGNMENT_LEFT, -1, title_px).x > CARD_SIZE.x - 180:
+	while title_px > 36 and tf.get_string_size(title_text, HORIZONTAL_ALIGNMENT_LEFT, -1, title_px).x > CARD_SIZE.x - 180:
 		title_px -= 2
 	var title := UI.label(title_text, UI.Face.DISPLAY, title_px, Color.WHITE,
 		HORIZONTAL_ALIGNMENT_CENTER, 6)
 	title.material = UI.gold_material()
+	# Still too long (e.g. a special recognition award): two lines.
+	if tf.get_string_size(title_text, HORIZONTAL_ALIGNMENT_LEFT, -1, title_px).x > CARD_SIZE.x - 180:
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.custom_minimum_size.x = CARD_SIZE.x - 180
+		title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_box.add_child(title)
 	var orn := Ornament.new(460, true)
 	orn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
