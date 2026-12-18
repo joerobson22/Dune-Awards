@@ -8,8 +8,7 @@ extends RefCounted
 
 ## Every scored award in the ceremony, in running order:
 ##   [{title, about, points, winners: {player -> points earned}}]
-## `points` is what the award is worth to one winner. Awards that score
-## per item (the core stats) carry `per` = how many items there are.
+## `points` is what the award is worth to one winner.
 static func entries(ceremony: Array) -> Array:
 	var out := []
 	for s in ceremony:
@@ -24,19 +23,10 @@ static func _entry(a: Dictionary) -> Dictionary:
 	var key: String = a.get("points_key", a["title"])
 	var pts := worth(key)
 	var winners := {}
-	if a.has("counts"):
-		# One lot of points per item won, e.g. per core stat led.
-		for p in a["counts"]:
-			if a["counts"][p] > 0:
-				winners[p] = a["counts"][p] * pts
-	else:
-		for p in a["winners"]:
-			winners[p] = pts
-	var e := {"title": a["title"], "about": a.get("about", ""), "points": pts, "winners": winners,
+	for p in a["winners"]:
+		winners[p] = pts
+	return {"title": a["title"], "about": a.get("about", ""), "points": pts, "winners": winners,
 		"mystery": key in Config.MYSTERY_AWARDS}
-	if a.has("per"):
-		e["per"] = a["per"]
-	return e
 
 
 ## What one award is worth, from Config.AWARD_POINTS.

@@ -50,8 +50,8 @@ func get_awards() -> Array:
 
 ## The awards that score points towards the Kwisatz Haderach (see
 ## scripts/points.gd). Normally the same as get_awards(). A slide can add
-## awards that score without a card of their own, e.g. each core stat:
-##   {title, about, points_key, counts: {player -> items won}, per}
+## awards that score without a card of their own: {title, about, winners},
+## plus `points_key` to look up the points under another name.
 func get_scored_awards() -> Array:
 	return get_awards()
 

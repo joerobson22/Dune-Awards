@@ -81,8 +81,6 @@ const AWARD_POINTS := {
 	"Most 2nd places": 1,
 	"Most 3rd places": 1,
 	"Lowest VP finish": 1,
-	## Each core stat on the Muad'Dib slide. Leading 4 stats earns 4 times this.
-	"Each core stat": 1,
 }
 ## Points for an award not listed above.
 const DEFAULT_AWARD_POINTS := 1

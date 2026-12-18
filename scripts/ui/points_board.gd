@@ -189,8 +189,7 @@ func _order(e: Dictionary) -> Array:
 
 
 ## The line that replaces "about" once the winner is revealed: the names
-## in their colours and "+N" at the right. Per-item awards (core stats)
-## show a colour chip and points for each player instead.
+## in their colours and "+N" at the right.
 func _make_result(e: Dictionary, r: Rect2) -> Control:
 	var root := Control.new()
 	root.position = r.position
@@ -202,23 +201,6 @@ func _make_result(e: Dictionary, r: Rect2) -> Control:
 		var none := UI.label("No winner", UI.Face.ITALIC, 22, Config.SAND_DIM)
 		none.size = r.size
 		root.add_child(none)
-		return root
-	if e.has("per"):
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 18)
-		row.size = r.size
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for p in ps:
-			var chip := HBoxContainer.new()
-			chip.add_theme_constant_override("separation", 7)
-			var sw := ColorRect.new()
-			sw.color = data.colour_of(p)
-			sw.custom_minimum_size = Vector2(4, 20)
-			sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			chip.add_child(sw)
-			chip.add_child(UI.label("+%d" % w[p], UI.Face.NUMBER, 22, Config.GOLD_BRIGHT))
-			row.add_child(chip)
-		root.add_child(row)
 		return root
 	# "+3" at the right, with "each" beside it when the award is shared.
 	var pts: int = w[ps[0]]
