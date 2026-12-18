@@ -74,19 +74,12 @@ func _update_table(gained: Dictionary) -> void:
 
 func _note_for(e: Dictionary, k: int) -> void:
 	var w: Dictionary = e["winners"]
-	var tier := "%s%s  ·  %d of %d" % [UI.plural(e["points"], "point"), " each" if e.has("per") else "",
-		k + 1, _order.size()]
+	var tier := "%s  ·  %d of %d" % [UI.plural(e["points"], "point"), k + 1, _order.size()]
 	if w.is_empty():
 		set_note(tier, e["title"], ["No winner, no points."])
 		return
 	var ps := w.keys()
-	ps.sort_custom(func(a, b): return w[a] > w[b])
 	var lines := []
-	if e.has("per"):
-		for p in ps:
-			lines.append("%s  +%d" % [data.name_of(p), w[p]])
-		set_note(tier, e["title"], lines)
-		return
 	var names := " & ".join(ps.map(func(p): return data.name_of(p)))
 	lines.append(e["title"] + ("  ·  shared, %d points each" % w[ps[0]] if ps.size() > 1 else ""))
 	if k == _order.size() - 1:

@@ -17,7 +17,7 @@ func build() -> void:
 		table.set_cell(p, "points", "?")
 	var total := 0
 	for e in entries:
-		total += e["points"] * e.get("per", 1)
+		total += e["points"]
 	set_note("The grand prize", "Kwisatz Haderach", [
 		"Most points wins. %d points to be won." % total,
 		"A shared award gives each winner its points.",

@@ -69,15 +69,6 @@ func get_awards() -> Array:
 		"about": "Most core stats led"}]
 
 
-## Muad'Dib, plus every core stat led: each one scores its leader the
-## "Each core stat" points in Config.AWARD_POINTS (ties score for all).
-func get_scored_awards() -> Array:
-	var n := _numeric_stats().size()
-	return get_awards() + [{"title": "Each core stat", "points_key": "Each core stat",
-		"about": "A point per stat led, %d in all" % n,
-		"counts": _final_points(), "per": n}]
-
-
 func build() -> void:
 	_stats = _numeric_stats()
 	var top := add_header("The mind of the Kwisatz Haderach", "Muad'Dib",
