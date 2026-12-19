@@ -7,19 +7,29 @@ extends Control
 ##
 ## A form extends this, sets `card_size` in _init(), and fills in the
 ## hooks: heading(), primary_text(), build_body(), refresh(), submit().
+##
+## A form that saves to a year's files returns true from wants_year():
+## it gets a "Save to" year drop-down in the top right corner, starting
+## on `start_year` (the newest year if empty). Picking another year loads
+## that year into `data` and calls year_changed().
 
 const PAD := 60.0
 const BUTTON_H := 48.0
 const STATUS_H := 64.0
+const YEAR_W := 220.0
 
 var data: GameData
 var card_size := Vector2(1306, 742)
+## The year the drop-down starts on ("" = the newest).
+var start_year := ""
 
 var _card: Panel
 var _status: RichTextLabel
 var _primary: Button
 var _valid := false
 var _footer_buttons: Array = []
+var _eyebrow: Label
+var _year_pick: OptionButton
 
 
 func _init(game_data: GameData) -> void:
@@ -58,6 +68,18 @@ func first_focus() -> Control:
 	return null
 
 
+## True to show the "Save to" year drop-down.
+func wants_year() -> bool:
+	return false
+
+
+## Another year was picked: `data` now holds it. The default updates the
+## heading and checks the form again.
+func year_changed() -> void:
+	update_heading()
+	refresh()
+
+
 # ── Layout helpers ───────────────────────────────────────────────────
 
 func inner_w() -> float:
@@ -78,6 +100,11 @@ func set_status(bbcode: String, valid: bool) -> void:
 	_status.text = bbcode
 	_valid = valid
 	_primary.disabled = not valid
+
+
+## Re-reads heading() into the eyebrow (the title stays).
+func update_heading() -> void:
+	_eyebrow.text = heading()[0].to_upper()
 
 
 func show_error(message: String) -> void:
@@ -133,13 +160,23 @@ func _ready() -> void:
 	st.shadow_color = Color(0, 0, 0, 0.7)
 	_card = UI.panel(Rect2((size - card_size) * 0.5, card_size), st)
 	add_child(_card)
+	var load_error := ""
+	if wants_year():
+		var list := GameData.years()
+		var target: String = start_year if start_year in list else (list[-1] if not list.is_empty() else data.year)
+		if target != data.year:
+			load_error = _load_year(target)
 	_build_heading()
+	if wants_year():
+		_build_year_pick()
 	_build_footer()
 	build_body()
 	# Buttons last, so Tab reaches them after the fields.
 	for b in _footer_buttons:
 		_card.move_child(b, -1)
 	refresh()
+	if load_error != "":
+		show_error(load_error)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
 	var f := first_focus()
@@ -149,18 +186,58 @@ func _ready() -> void:
 
 func _build_heading() -> void:
 	var h := heading()
-	var e := UI.eyebrow(h[0], 14, Config.SAND_DIM)
-	e.position = Vector2(PAD, 44)
-	e.size = Vector2(inner_w(), 22)
-	_card.add_child(e)
+	var room := inner_w() - (YEAR_W + 24.0 if wants_year() else 0.0)
+	_eyebrow = UI.eyebrow(h[0], 14, Config.SAND_DIM)
+	_eyebrow.position = Vector2(PAD, 44)
+	_eyebrow.size = Vector2(room, 22)
+	_card.add_child(_eyebrow)
 	var t := UI.label(h[1].to_upper(), UI.Face.DISPLAY, 34, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 5)
 	t.material = UI.gold_material()
 	t.position = Vector2(PAD - 2, 68)
-	t.size = Vector2(inner_w(), 52)
+	t.size = Vector2(room, 52)
 	_card.add_child(t)
 	var o := Ornament.new(420)
 	o.position = Vector2(PAD, 124)
 	_card.add_child(o)
+
+
+## "Save to" and the year drop-down, top right, level with the title.
+func _build_year_pick() -> void:
+	var x := card_size.x - PAD - YEAR_W
+	var l := UI.eyebrow("Save to", 12, Config.SAND_DIM)
+	l.position = Vector2(x, 44)
+	l.size = Vector2(YEAR_W, 22)
+	_card.add_child(l)
+	_year_pick = OptionButton.new()
+	var list := GameData.years()
+	for y in list:
+		_year_pick.add_item(y)
+	_year_pick.select(list.find(data.year))
+	_year_pick.position = Vector2(x, 70)
+	_year_pick.size = Vector2(YEAR_W, 46)
+	_year_pick.fit_to_longest_item = false
+	_year_pick.add_theme_font_size_override("font_size", 24)
+	_year_pick.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_year_pick.tooltip_text = "Which year's files this saves to. New games go to the newest year unless you pick another."
+	_year_pick.item_selected.connect(func(i): _on_year_picked(_year_pick.get_item_text(i)))
+	_card.add_child(_year_pick)
+
+
+func _on_year_picked(y: String) -> void:
+	var err := _load_year(y)
+	if err != "":
+		show_error(err)
+		return
+	_year_pick.select(GameData.years().find(y))
+	year_changed()
+
+
+func _load_year(y: String) -> String:
+	var d := GameData.new()
+	var err := d.load_all(y)
+	if err == "":
+		data = d
+	return err
 
 
 func _build_footer() -> void:

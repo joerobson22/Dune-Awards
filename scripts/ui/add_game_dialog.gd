@@ -4,9 +4,10 @@ extends FormDialog
 ## then each player's leader and VPs. Spice, solari and water are only
 ## asked for when players are level; Chaumurky is a toggle. The winner is
 ## worked out with the game's rules (GameData.decide_winner) and the
-## game is added to the end of games.csv in the data folder.
+## game is added to the end of games.csv for the year picked top right
+## (the newest year unless another is picked).
 
-signal saved(game: int, message: String)
+signal saved(game: int, message: String, year: String)
 
 const COL_GAP := 22.0
 const ROW_H := 64.0
@@ -24,12 +25,21 @@ const COLS := [
 ]
 
 var expansion := ""
+## The box the last game was played with: the starting expansion.
+var _last_expansion := ""
+## Every leader played in any year.
+var _known_leaders: Array[String] = []
 var _rows: Array = []   # per player: {player, leader_pick, leader_text, fields: {key: LineEdit}, chaum}
 
 
 func _init(game_data: GameData) -> void:
 	super(game_data)
 	card_size = Vector2(1306, 742)
+	_last_expansion = GameData.last_expansion()
+
+
+func wants_year() -> bool:
+	return true
 
 
 func heading() -> Array:
@@ -54,7 +64,9 @@ func build_body() -> void:
 	chips.add_theme_constant_override("separation", 8)
 	chips.position = Vector2(PAD, 188)
 	_card.add_child(chips)
-	expansion = data.games[-1]["expansion"] if not data.games.is_empty() else Config.EXPANSIONS.keys()[0]
+	expansion = data.games[-1]["expansion"] if not data.games.is_empty() else _last_expansion
+	if expansion == "":
+		expansion = Config.EXPANSIONS.keys()[0]
 	var codes: Array = Config.EXPANSIONS.keys()
 	if expansion not in codes:
 		codes.append(expansion)
@@ -80,7 +92,8 @@ func build_body() -> void:
 			dot.position = Vector2(_col_x(c["key"]) + tw + 8, hy + 7)
 			_card.add_child(dot)
 	add_rule(hy + 30)
-	var leaders := data.leaders()
+	_known_leaders = GameData.leaders_all_years()
+	var leaders := _known_leaders
 	for i in data.players.size():
 		_rows.append(_make_row(data.players[i], hy + 40 + i * ROW_H, leaders))
 
@@ -199,7 +212,7 @@ func _leader_of(r: Dictionary) -> String:
 	if r["leader_text"].visible:
 		var typed: String = r["leader_text"].text.strip_edges()
 		# Match a known leader whatever the capitals, so stats stay together.
-		for l in data.leaders():
+		for l in _known_leaders:
 			if l.to_lower() == typed.to_lower():
 				return l
 		return typed
@@ -306,8 +319,8 @@ func submit() -> void:
 		show_error(err)
 		return
 	var d := data.decide_winner(res)
-	saved.emit(n, "Game %d added: %s won on %s." % [n, data.name_of(res[d["index"]]["player"]),
-		_method_text(d["method"])])
+	saved.emit(n, "Game %d added to %s: %s won on %s." % [n, data.year,
+		data.name_of(res[d["index"]]["player"]), _method_text(d["method"])], data.year)
 	close()
 
 

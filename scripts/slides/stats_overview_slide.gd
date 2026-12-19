@@ -2,8 +2,10 @@ class_name StatsOverviewSlide
 extends Slide
 ## The stats overview: headline numbers, the wins leaderboard (filter it
 ## by expansion), wins by leader, and every game on record, newest first.
-## "Add new game" records a result in games.csv, and "Change core stats"
-## edits core_stats.csv (both in the data folder, see config.gd). The show then
+## Everything here is for the year the show was started with. "Add new
+## game" records a result in a year's games.csv, and "Change core stats"
+## edits a year's core stats (both in the data folder, see config.gd);
+## both save to the newest year unless another is picked. The show then
 ## reloads, so every slide in the ceremony includes the new game.
 ## Press S from any slide to jump here, and S again to go back. The Home
 ## button (or the Home key) returns to the title slide.
@@ -36,7 +38,7 @@ var _toast: Label
 
 func build() -> void:
 	stage.theme = UI.form_theme()
-	var top := add_header("Stats overview", "The Imperial Record",
+	var top := add_header("Stats overview  ·  %s" % data.year, "The Imperial Record",
 		"Every game on record, and room for the next", 48.0) + GAP
 	_build_strip(Rect2(MARGIN, top, W - MARGIN * 2, STRIP_H))
 	var py := top + STRIP_H + GAP
@@ -502,21 +504,19 @@ func _open_core_stats() -> void:
 	if is_instance_valid(_dialog):
 		return
 	# Use the Muad'Dib slide's names for the stats, so both match.
-	var labels := {}
-	var lower := []
-	for sl in ceremony:
-		if sl is CoreStatsSlide:
-			labels = sl.opts.get("labels", {})
-			lower = sl.opts.get("lower_wins", [])
-			break
+	var opts := Awards.muad_dib_options()
+	var labels: Dictionary = opts.get("labels", {})
+	var lower: Array = opts.get("lower_wins", [])
 	var d := CoreStatsDialog.new(data, labels, lower)
-	d.saved.connect(func(message): _on_saved(0, message))
+	d.saved.connect(func(message, year): _on_saved(0, message, year))
 	_dialog = d
 	add(d)
 
 
-func _on_saved(game: int, message: String) -> void:
-	added_game = game
+## A form saved. The game is lit up in the record if it went to the
+## year on screen.
+func _on_saved(game: int, message: String, year: String) -> void:
+	added_game = game if year == data.year else 0
 	added_message = message
 	data_changed.emit()
 

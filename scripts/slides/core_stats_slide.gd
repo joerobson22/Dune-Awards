@@ -25,24 +25,27 @@ func _init(options := {}) -> void:
 	opts = options
 
 
+## The stats with numbers. A player with no number for a stat (no games
+## that year, say) is left out of it; a stat nobody has a number for is
+## left out altogether.
 func _numeric_stats() -> Array:
 	var out := []
 	for s in data.core_stats:
 		if s["stat"] in opts.get("skip", []):
 			continue
 		var values := {}
-		var ok := true
+		var text := false
 		for p in data.players:
 			var raw: String = s["values"].get(p, "")
-			if not raw.is_valid_float():
-				ok = false
-				break
-			values[p] = float(raw)
-		if not ok:
+			if raw.is_valid_float():
+				values[p] = float(raw)
+			elif raw != "":
+				text = true
+		if text or values.is_empty():
 			continue  # text stats such as Fave Alliance
 		var lower: bool = s["stat"] in opts.get("lower_wins", [])
 		var best: float = values.values().min() if lower else values.values().max()
-		var winners := data.players.filter(func(p): return values[p] == best)
+		var winners := data.players.filter(func(p): return values.has(p) and values[p] == best)
 		out.append({"group": s["group"], "stat": s["stat"],
 			"label": opts.get("labels", {}).get(s["stat"], s["stat"].trim_prefix("Avg. ")),
 			"values": values, "winners": winners, "lower": lower})
@@ -60,6 +63,8 @@ func _final_points() -> Dictionary:
 
 
 func get_awards() -> Array:
+	if _numeric_stats().is_empty():
+		return []   # no core stats saved for this year yet
 	var r := data.rank(_final_points())
 	var winners: Array = r.filter(func(x): return x["rank"] == 1).map(func(x): return x["player"])
 	var n := _numeric_stats().size()
@@ -206,11 +211,13 @@ func _show_detail(s: Dictionary) -> void:
 	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_detail.add_child(t)
 	var values: Dictionary = s["values"]
-	var order: Array = data.players.duplicate()
+	var order: Array = data.players.filter(func(p): return values.has(p))
 	order.sort_custom(func(a, b): return values[a] < values[b] if s["lower"] else values[a] > values[b])
 	var top_v: float = 0.0
 	for p in order:
 		top_v = maxf(top_v, values[p])
+	# Anyone without a number this year goes last, with a dash.
+	order.append_array(data.players.filter(func(p): return not values.has(p)))
 	var y := 118.0
 	var row_h := 50.0
 	var name_w := 230.0
@@ -218,6 +225,7 @@ func _show_detail(s: Dictionary) -> void:
 	var bar_max := RIGHT_W - bar_x - 30.0 - 100.0
 	for p in order:
 		var lead: bool = p in s["winners"]
+		var has: bool = values.has(p)
 		var nm := UI.label(data.name_of(p), UI.Face.SERIF_BOLD, 28, data.colour_of(p) if lead else Config.SAND_DIM)
 		nm.position = Vector2(30, y)
 		nm.size = Vector2(name_w - 10, row_h)
@@ -229,10 +237,11 @@ func _show_detail(s: Dictionary) -> void:
 		bar.position = Vector2(bar_x, y + row_h * 0.5 - 5)
 		bar.size = Vector2(0, 10)
 		_detail.add_child(bar)
-		var w: float = bar_max * (values[p] / top_v if top_v > 0 else 0.0)
+		var w: float = bar_max * (values[p] / top_v if has and top_v > 0 else 0.0)
 		_detail.create_tween().tween_property(bar, "size:x", w, 0.7) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		var v := UI.label(_fmt(s, values[p]), UI.Face.NUMBER, 28, Config.GOLD_BRIGHT if lead else Config.SAND,
+		var v := UI.label(_fmt(s, values[p]) if has else "–", UI.Face.NUMBER, 28,
+			Config.GOLD_BRIGHT if lead else (Config.SAND if has else Config.SAND_FAINT),
 			HORIZONTAL_ALIGNMENT_RIGHT)
 		v.position = Vector2(RIGHT_W - 30 - 100, y)
 		v.size = Vector2(100, row_h)

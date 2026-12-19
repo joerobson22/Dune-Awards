@@ -1,6 +1,7 @@
 class_name GameData
 extends RefCounted
-## Loads games.csv, players.csv and core_stats.csv, and answers questions about them.
+## Loads one year's games.csv and core_stats.csv (with the shared
+## players.csv), and answers questions about them.
 ## Every award reads its numbers from the helpers in the STATS section,
 ## so a new award usually needs one of these, or a new one beside them.
 
@@ -16,6 +17,15 @@ var person_to_player := {}
 ## The app's per-person stats, in file order:
 ## [{group, stat, values: {player tag -> String}}]
 var core_stats: Array[Dictionary] = []
+## The year loaded: the name of its folder in the data folder.
+var year := ""
+## The app's lifetime numbers as last typed into "Change core stats" for
+## this year: "group|stat" -> {player tag -> String}. Each group also has
+## a "Games played" entry. Empty if never saved.
+var app_totals := {}
+
+const GAMES_HEADER := "game,expansion,player,leader,vp,spice,solari,water,chaumurky,winner,win_method"
+const GAMES_PLAYED := "Games played"
 
 const _FALLBACK_COLOURS := ["#D9483B", "#4FAE6E", "#5B83E0", "#E6C437", "#C98AD8", "#E0B04A"]
 
@@ -24,36 +34,65 @@ const _FALLBACK_COLOURS := ["#D9483B", "#4FAE6E", "#5B83E0", "#E6C437", "#C98AD8
 #  LOADING
 # ════════════════════════════════════════════════════════════════════
 
-## Returns "" on success, or a message describing what went wrong.
-func load_all() -> String:
+## Loads one year's files (the newest year if `which` is empty or
+## unknown). Returns "" on success, or a message describing what went wrong.
+## A year with no games yet loads without error: check `games`.
+func load_all(which := "") -> String:
 	var err := prepare_data_dir()
 	if err != "":
 		return err
+	var list := years()
+	if list.is_empty():
+		return "No years found in %s." % data_folder()
+	year = which if which in list else list[-1]
 	err = _load_players(Config.PLAYERS_CSV)
 	if err != "":
 		return err
-	err = _load_games(Config.GAMES_CSV)
+	err = _load_games(games_path(year))
 	if err != "":
 		return err
-	return _load_core_stats(Config.CORE_STATS_CSV)
+	err = _load_core_stats(core_stats_path(year))
+	if err != "":
+		return err
+	if core_stats.is_empty():
+		_core_stats_template()
+	return _load_app_totals(app_totals_path(year))
 
 
-## Makes the data folder, and copies in any CSV it is missing from the
-## project's data/ folder. This is how the data moves into a new install.
-func prepare_data_dir() -> String:
+## Makes the data folder and fills in anything it is missing: players.csv
+## from the project's data/ folder, and a first year. The first year takes
+## the games.csv and core_stats.csv the data folder held before years
+## (or, on a new install, the project's own). This is how the data moves
+## into a new install.
+static func prepare_data_dir() -> String:
 	DirAccess.make_dir_recursive_absolute(Config.DATA_DIR)
-	for path in [Config.PLAYERS_CSV, Config.GAMES_CSV, Config.CORE_STATS_CSV]:
-		if FileAccess.file_exists(path):
+	var err := _seed(Config.PLAYERS_CSV, Config.SEED_DIR + "players.csv")
+	if err != "" or not years().is_empty():
+		return err
+	var y := Config.FIRST_YEAR
+	DirAccess.make_dir_recursive_absolute(year_dir(y))
+	for file in [Config.GAMES_FILE, Config.CORE_STATS_FILE]:
+		var old: String = Config.DATA_DIR + file
+		if FileAccess.file_exists(old) and DirAccess.rename_absolute(old, year_dir(y) + file) == OK:
 			continue
-		var source: String = Config.SEED_DIR + path.get_file()
-		if not FileAccess.file_exists(source):
-			continue
-		var out := FileAccess.open(path, FileAccess.WRITE)
-		if out == null:
-			return "Could not create %s (%s)." % [data_folder().path_join(path.get_file()),
-				error_string(FileAccess.get_open_error())]
-		out.store_buffer(FileAccess.get_file_as_bytes(source))
-		out.close()
+		err = _seed(year_dir(y) + file, Config.SEED_DIR + file)
+		if err != "":
+			return err
+	if not FileAccess.file_exists(games_path(y)):
+		err = write_file(games_path(y), GAMES_HEADER + "\n")
+	return err if err != "" else _save_years([y])
+
+
+## Copies `source` to `path` if `path` does not exist yet.
+static func _seed(path: String, source: String) -> String:
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(source):
+		return ""
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	if out == null:
+		return "Could not create %s (%s)." % [ProjectSettings.globalize_path(path),
+			error_string(FileAccess.get_open_error())]
+	out.store_buffer(FileAccess.get_file_as_bytes(source))
+	out.close()
 	return ""
 
 
@@ -62,9 +101,97 @@ static func data_folder() -> String:
 	return ProjectSettings.globalize_path(Config.DATA_DIR)
 
 
+# ── Years ────────────────────────────────────────────────────────────
+
+## Every year, oldest first: the order of years.txt, then any year folder
+## added by hand (one with a games.csv), by name.
+static func years() -> Array[String]:
+	var out: Array[String] = []
+	if FileAccess.file_exists(Config.YEARS_LIST):
+		for line in FileAccess.get_file_as_string(Config.YEARS_LIST).split("\n"):
+			var y := line.strip_edges()
+			if y != "" and y not in out and FileAccess.file_exists(games_path(y)):
+				out.append(y)
+	var extra := []
+	for d in DirAccess.get_directories_at(Config.DATA_DIR):
+		if d not in out and FileAccess.file_exists(games_path(d)):
+			extra.append(d)
+	extra.sort_custom(func(a, b): return a.naturalnocasecmp_to(b) < 0)
+	out.append_array(extra)
+	return out
+
+
+static func year_dir(y: String) -> String:
+	return Config.DATA_DIR + y + "/"
+
+
+static func games_path(y: String) -> String:
+	return year_dir(y) + Config.GAMES_FILE
+
+
+static func core_stats_path(y: String) -> String:
+	return year_dir(y) + Config.CORE_STATS_FILE
+
+
+static func app_totals_path(y: String) -> String:
+	return year_dir(y) + Config.APP_TOTALS_FILE
+
+
+## The year before `y`, or "" for the first year.
+static func year_before(y: String) -> String:
+	var list := years()
+	var i := list.find(y)
+	return list[i - 1] if i > 0 else ""
+
+
+## A suggested name for the next year: one on from the newest, if it is a number.
+static func next_year_name() -> String:
+	var list := years()
+	if not list.is_empty() and list[-1].is_valid_int():
+		return str(int(list[-1]) + 1)
+	return str(Time.get_date_dict_from_system()["year"])
+
+
+## Why `name` can't be a new year's name, or "" if it can.
+static func check_year_name(name: String) -> String:
+	var n := name.strip_edges()
+	if n == "":
+		return "Give the year a name."
+	for c in n:
+		if not (c.is_valid_identifier() or c.is_valid_int() or c in " -_'"):
+			return "Use letters, numbers, spaces and dashes only."
+	for y in years():
+		if y.to_lower() == n.to_lower():
+			return "%s already exists." % y
+	return ""
+
+
+## Starts a new, empty year: a folder with a games.csv holding only the
+## header. Its core stats start blank. Returns "" on success.
+static func new_year(name: String) -> String:
+	var n := name.strip_edges()
+	var err := check_year_name(n)
+	if err != "":
+		return err
+	var made := DirAccess.make_dir_recursive_absolute(year_dir(n))
+	if made != OK:
+		return "Could not make the %s folder (%s)." % [n, error_string(made)]
+	err = write_file(games_path(n), GAMES_HEADER + "\n")
+	if err != "":
+		return err
+	var list := years()
+	list.erase(n)
+	list.append(n)
+	return _save_years(list)
+
+
+static func _save_years(list: Array) -> String:
+	return write_file(Config.YEARS_LIST, "\n".join(list) + "\n")
+
+
 ## Replaces a data file in one go: writes a temporary copy, then swaps it in,
 ## so a crash part-way through can never leave half a file.
-func _write_file(path: String, text: String) -> String:
+static func write_file(path: String, text: String) -> String:
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -81,7 +208,7 @@ func _write_file(path: String, text: String) -> String:
 	return ""
 
 
-func _read_csv(path: String) -> Array:
+static func _read_csv(path: String) -> Array:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return []
@@ -165,8 +292,6 @@ func _load_games(path: String) -> String:
 			display_names[tag] = tag
 		if not colours.has(tag):
 			colours[tag] = Color.html(_FALLBACK_COLOURS[i % _FALLBACK_COLOURS.size()])
-	if games.is_empty():
-		return "games.csv has no games in it."
 	return ""
 
 
@@ -180,12 +305,45 @@ func _load_core_stats(path: String) -> String:
 		var person: String = row.get("person", "")
 		var tag: String = person_to_player.get(person, "")
 		if tag == "":
-			return "core_stats.csv: '%s' has no matching player. Add them to the person column of players.csv." % person
+			return "%s: '%s' has no matching player. Add them to the person column of players.csv." \
+				% [path.get_file(), person]
 		var stat: String = row.get("stat", "")
 		if not by_stat.has(stat):
 			by_stat[stat] = {"group": row.get("group", ""), "stat": stat, "values": {}}
 			core_stats.append(by_stat[stat])
 		by_stat[stat]["values"][tag] = row.get("value", "")
+	return ""
+
+
+## A year with no core stats yet gets the stats of the latest year that
+## has some, with every value blank, so "Change core stats" can fill them in.
+func _core_stats_template() -> void:
+	var list := years()
+	for i in range(list.find(year) - 1, -1, -1):
+		var other := GameData.new()
+		other.person_to_player = person_to_player
+		if other._load_core_stats(core_stats_path(list[i])) != "" or other.core_stats.is_empty():
+			continue
+		for s in other.core_stats:
+			var blank := {}
+			for p in s["values"]:
+				blank[p] = ""
+			core_stats.append({"group": s["group"], "stat": s["stat"], "values": blank})
+		return
+
+
+## app_totals.csv: the same layout as core_stats.csv.
+func _load_app_totals(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	for row in _read_csv(path):
+		var tag: String = person_to_player.get(row.get("person", ""), "")
+		if tag == "":
+			continue
+		var key: String = row.get("group", "") + "|" + row.get("stat", "")
+		if not app_totals.has(key):
+			app_totals[key] = {}
+		app_totals[key][tag] = row.get("value", "")
 	return ""
 
 
@@ -263,16 +421,16 @@ func _split_tie(results: Array, group: Array, depth: int, deciding: bool, out: A
 		_split_tie(results, by_value[v], depth + 1, deciding and v == best, out)
 
 
-## Adds a game to the end of games.csv. `rows`: one per player,
+## Adds a game to the end of this year's games.csv. `rows`: one per player,
 ## {player, leader, vp, spice, solari, water, chaumurky} (-1 = blank).
 ## The winner is worked out by decide_winner(). Returns "" on success.
 ## Reload the data afterwards (main.gd does) to see it everywhere.
 func append_game(expansion: String, rows: Array) -> String:
-	var path := Config.GAMES_CSV
+	var path := games_path(year)
 	var f := FileAccess.open(path, FileAccess.READ_WRITE)
 	if f == null:
 		return "Could not open %s for writing (%s)." \
-			% [data_folder().path_join(path.get_file()), error_string(FileAccess.get_open_error())]
+			% [ProjectSettings.globalize_path(path), error_string(FileAccess.get_open_error())]
 	var n := next_game_number()
 	var d := decide_winner(rows)
 	var length := f.get_length()
@@ -292,11 +450,21 @@ func append_game(expansion: String, rows: Array) -> String:
 	return ""
 
 
-## Saves every core stat back to core_stats.csv, in the same layout:
-## one row per person per stat, stat by stat. `stats` is the same shape as
+## Saves every core stat to this year's core_stats.csv: one row per
+## person per stat, stat by stat. `stats` is the same shape as
 ## `core_stats`: [{group, stat, values: {player tag -> String}}].
 ## Returns "" on success. Reload the data afterwards to see it.
 func save_core_stats(stats: Array) -> String:
+	return write_file(core_stats_path(year), _stats_csv(stats))
+
+
+## Saves the app's lifetime numbers for this year, in the same layout
+## (`totals` is the same shape as `core_stats`, "Games played" rows too).
+func save_app_totals(totals: Array) -> String:
+	return write_file(app_totals_path(year), _stats_csv(totals))
+
+
+func _stats_csv(stats: Array) -> String:
 	var person_of := {}
 	for person in person_to_player:
 		person_of[person_to_player[person]] = person
@@ -307,7 +475,164 @@ func save_core_stats(stats: Array) -> String:
 				continue
 			lines.append(",".join([_csv(person_of[p]), _csv(s["group"]), _csv(s["stat"]),
 				_csv(s["values"][p])]))
-	return _write_file(Config.CORE_STATS_CSV, "\n".join(lines) + "\n")
+	return "\n".join(lines) + "\n"
+
+
+# ── A year's core stats from the app's lifetime numbers ──────────────
+#
+# The app only shows lifetime figures. With last year's lifetime average
+# A₀ over N₀ games, and this year's lifetime average A₁ over N₁ games:
+#     this year's average = (A₁·N₁ − A₀·N₀) / (N₁ − N₀)
+# Averages over only some games (the Swordmaster round, say) use the
+# number of those games instead: N × "% of games with it" ÷ 100.
+
+## The app's lifetime value of a stat for a player at the end of this
+## year: as typed into "Change core stats", or for the first year (where
+## the year is the lifetime), its core stat. "" if not known.
+func lifetime(group: String, stat: String, player: String) -> String:
+	var typed: String = app_totals.get(group + "|" + stat, {}).get(player, "")
+	if typed != "" or year_before(year) != "":
+		return typed
+	for s in core_stats:
+		if s["group"] == group and s["stat"] == stat:
+			return s["values"].get(player, "")
+	return ""
+
+
+## Lifetime games played in a group ("Core" = every game, otherwise an
+## expansion code) by the end of this year: as typed from the app, or,
+## if blank, counted from the games on record up to this year.
+## Returns {value: int, typed: bool}.
+func lifetime_games(group: String, player: String) -> Dictionary:
+	var typed: String = app_totals.get(group + "|" + GAMES_PLAYED, {}).get(player, "")
+	if typed.is_valid_int():
+		return {"value": int(typed), "typed": true}
+	return {"value": recorded_games(group, player), "typed": false}
+
+
+## Games on record in a group for a player, from the first year to this one.
+func recorded_games(group: String, player: String) -> int:
+	var n := 0
+	for y in years():
+		for row in _read_csv(games_path(y)):
+			if row.get("player", "") == player and (group == "Core" or row.get("expansion", "") == group):
+				n += 1
+		if y == year:
+			break
+	return n
+
+
+## This year's figure for one player's stat, worked out from `a1`, the
+## app's lifetime value now, over `n1` lifetime games (and `share1`, the
+## lifetime "% of games" value for stats in CORE_STAT_SHARE_OF_GAMES),
+## and `prev`'s lifetime values at the end of last year. "" when the
+## player has no games this year, or a number is missing.
+func year_figure_for(prev: GameData, group: String, stat: String, player: String,
+		a1: String, n1: float, share1 := "") -> String:
+	if not a1.is_valid_float():
+		return ""
+	var n0: float = prev.lifetime_games(group, player)["value"]
+	var a0 := prev.lifetime(group, stat, player)
+	if not a0.is_valid_float():
+		if n0 > 0:
+			return ""  # last year's number is missing, so this year's can't be split out
+		a0 = "0"
+	var share: String = Config.CORE_STAT_SHARE_OF_GAMES.get(stat, "")
+	var share0 := prev.lifetime(group, share, player) if share != "" else ""
+	return year_figure(stat, float(a1), games_counted(stat, n1, share1), float(a0),
+		games_counted(stat, n0, share0))
+
+
+## This year's figure for one stat, from the lifetime values at the end
+## of this year (a1, over n1 games) and of last year (a0, over n0 games).
+## Averages and percentages are weighted by games; other numbers are
+## totals, so last year's is taken away. Returns "" when there were no
+## games this year. Rounded as the app rounds: 1 decimal place for a
+## percentage, 2 for anything else.
+static func year_figure(stat: String, a1: float, n1: float, a0: float, n0: float) -> String:
+	var v: float
+	if is_average(stat):
+		var games := n1 - n0
+		if games <= 0.0001:
+			return ""
+		v = (a1 * n1 - a0 * n0) / games
+	else:
+		v = a1 - a0
+	# The app rounds what it shows, so a small year can land a hair out of range.
+	v = maxf(0.0, v)
+	if stat.begins_with("%"):
+		v = minf(100.0, v)
+	var text := "%.1f" % v if stat.begins_with("%") else "%.2f" % v
+	return text.rstrip("0").trim_suffix(".")
+
+
+static func is_average(stat: String) -> bool:
+	return stat.begins_with("Avg.") or stat.begins_with("%")
+
+
+## How many games a stat is averaged over: every game played, or for a
+## stat in CORE_STAT_SHARE_OF_GAMES, the share of them in `share_pct`.
+static func games_counted(stat: String, games: float, share_pct: String) -> float:
+	if not Config.CORE_STAT_SHARE_OF_GAMES.has(stat) or not share_pct.is_valid_float():
+		return games
+	return games * float(share_pct) / 100.0
+
+
+## Every core stat for this year, with the numbers worked out from the
+## app's lifetime numbers saved for this year and `prev` (last year).
+## Text stats such as Fave Alliance are kept as they are.
+func derived_core_stats(prev: GameData) -> Array:
+	var out := []
+	for s in core_stats:
+		var key: String = s["group"] + "|" + s["stat"]
+		var values: Dictionary = s["values"].duplicate()
+		if app_totals.has(key):
+			var share: String = Config.CORE_STAT_SHARE_OF_GAMES.get(s["stat"], "")
+			for p in players:
+				var share1: String = app_totals.get(s["group"] + "|" + share, {}).get(p, "")
+				values[p] = year_figure_for(prev, s["group"], s["stat"], p, app_totals[key].get(p, ""),
+					lifetime_games(s["group"], p)["value"], share1)
+		out.append({"group": s["group"], "stat": s["stat"], "values": values})
+	return out
+
+
+## After a year's lifetime numbers change, the year after it is worked
+## out again from them (if its own have been saved). Returns "" on success.
+static func update_year_after(y: String) -> String:
+	var list := years()
+	var i := list.find(y)
+	if i < 0 or i == list.size() - 1 or not FileAccess.file_exists(app_totals_path(list[i + 1])):
+		return ""
+	var prev := GameData.new()
+	var next := GameData.new()
+	var err := prev.load_all(y)
+	if err == "":
+		err = next.load_all(list[i + 1])
+	if err == "":
+		err = next.save_core_stats(next.derived_core_stats(prev))
+	return err
+
+
+## The expansion of the newest game in any year ("" if none yet).
+static func last_expansion() -> String:
+	var list := years()
+	for i in range(list.size() - 1, -1, -1):
+		var rows := _read_csv(games_path(list[i]))
+		if not rows.is_empty():
+			return rows[-1].get("expansion", "")
+	return ""
+
+
+## Every leader played in any year, A to Z: the leader list for a new game.
+static func leaders_all_years() -> Array[String]:
+	var out: Array[String] = []
+	for y in years():
+		for row in _read_csv(games_path(y)):
+			var l: String = row.get("leader", "")
+			if l != "" and l not in out:
+				out.append(l)
+	out.sort()
+	return out
 
 
 ## Quotes a CSV cell if it needs it.
