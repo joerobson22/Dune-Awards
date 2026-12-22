@@ -8,7 +8,7 @@ extends RefCounted
 ## ════════════════════════════════════════════════════════════════════
 
 static func running_order(data: GameData) -> Array[Slide]:
-	return [
+	return _in_play(data, [
 		TitleSlide.new(),
 		PointsAtStakeSlide.new(),  # every award and its points, by tier
 
@@ -26,18 +26,7 @@ static func running_order(data: GameData) -> Array[Slide]:
 				"values": _lowest_vp(data), "unit": "victory point", "lowest_wins": true,
 				"detail": func(p): return _lowest_detail(data, p)},
 		]),
-		CoreStatsSlide.new({     # Muad'Dib: a point per core stat
-			"labels": {
-				"Avg. SMF": "Spice Must Flow",
-				"Avg. Spice Remaining": "Spice left over",
-				"% Games w/ SM": "Games with Swordmaster",
-				"% Games w/ HC": "Games with High Council",
-				"Avg. Swordmaster": "Swordmaster round",
-				"Avg. High Council": "High Council round",
-			},
-			# The round you got it in: earlier is better.
-			"lower_wins": ["Avg. Swordmaster", "Avg. High Council"],
-		}),
+		CoreStatsSlide.new(muad_dib_options()),  # Muad'Dib: a point per core stat
 
 		SectionSlide.new("Part two", "The long war",
 			"Honours earned across every game"),
@@ -74,13 +63,60 @@ static func running_order(data: GameData) -> Array[Slide]:
 
 		# Leaderboards, the game record and "Add new game". S jumps here.
 		StatsOverviewSlide.new(),
-	]
+	])
+
+
+## The Muad'Dib slide's options: names shown for the app's stats, and
+## the stats where lower wins. "Change core stats" uses the same names.
+static func muad_dib_options() -> Dictionary:
+	return {
+		"labels": {
+			"Avg. SMF": "Spice Must Flow",
+			"Avg. Spice Remaining": "Spice left over",
+			"% Games w/ SM": "Games with Swordmaster",
+			"% Games w/ HC": "Games with High Council",
+			"Avg. Swordmaster": "Swordmaster round",
+			"Avg. High Council": "High Council round",
+		},
+		# The round you got it in: earlier is better.
+		"lower_wins": ["Avg. Swordmaster", "Avg. High Council"],
+	}
+
+
+## Drops awards with nothing to give this year: an expansion with no
+## games, a Leader Award where none of its leaders were played, or core
+## stats and favourite alliances not saved yet. Their points then leave
+## the honours-at-stake screen and the tally too.
+static func _in_play(data: GameData, order: Array) -> Array[Slide]:
+	var out: Array[Slide] = []
+	for s in order:
+		if s == null:
+			continue
+		s.data = data
+		var empty: bool = (s is LeaderAwardsSlide and not s.leaders.any(
+				func(l): return data.leader_plays(l).values().any(func(n): return n > 0))) \
+			or (s is CoreStatsSlide and s.get_awards().is_empty()) \
+			or (s is FaveAllianceSlide and s._fans().is_empty())
+		if empty:
+			s.free()
+			continue
+		out.append(s)
+	# A part heading with none of its awards left goes too.
+	for i in range(out.size() - 1, -1, -1):
+		if out[i] is SectionSlide and (i == out.size() - 1 or out[i + 1] is SectionSlide
+				or out[i + 1] is PointsTallySlide or out[i + 1] is StatsOverviewSlide):
+			out[i].free()
+			out.remove_at(i)
+	return out
 
 
 ## Most wins in one expansion, revealed 4th to 1st. Level scores are
-## split by total VPs in that expansion.
+## split by total VPs in that expansion. Left out (null) if the year has
+## no games in that expansion.
 static func _mode_award(data: GameData, code: String, title: String) -> RankingRevealSlide:
 	var n := data.games_in(code).size()
+	if n == 0:
+		return null
 	var vp := data.total_vp(code)
 	return RankingRevealSlide.new({
 		"eyebrow": data.expansion_name(code),

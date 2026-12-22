@@ -1,10 +1,12 @@
 extends Control
-## Runs the show: loads the data, builds the slides listed in
-## scripts/awards.gd, and moves between them.
+## Runs the show: asks which year to present (YearPicker), loads that
+## year's data, builds the slides listed in scripts/awards.gd, and moves
+## between them.
 ##
 ## Controls
 ##   Click, Space, →, Enter, Page Down   next reveal / next slide
-##   Right-click, ←, Backspace, Page Up  previous slide
+##   Right-click, ←, Backspace, Page Up  previous slide (from the title
+##                                       slide: back to choosing a year)
 ##   R      replay the current slide        Home   back to the start
 ##   S      stats overview, and back again  End    stats overview
 ##   F11/F  toggle full screen              Esc    leave full screen, then quit
@@ -16,6 +18,7 @@ var index := -1
 var _host: Control
 var _counter: Label
 var _busy := false
+var _picker: YearPicker
 ## Where S jumped to the stats from, so a second S goes back there.
 var _before_stats := -1
 
@@ -30,13 +33,61 @@ func _ready() -> void:
 	if Config.START_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
-	var err := data.load_all()
+	var err := GameData.prepare_data_dir()
 	if err != "":
 		_show_error(err)
 		return
+	_show_picker()
+
+
+## The opening screen: choose a year, then begin.
+func _show_picker(select := "") -> void:
+	if _busy or is_instance_valid(_picker):
+		return
+	_busy = true
+	if index >= 0 and index < slides.size() and slides[index].get_parent():
+		var old := slides[index]
+		var tw := create_tween()
+		tw.tween_property(old, "modulate:a", 0.0, Config.SLIDE_FADE * 0.5)
+		await tw.finished
+		_host.remove_child(old)
+	_free_slides()
+	_counter.text = ""
+	_picker = YearPicker.new(select)
+	_picker.begin.connect(_start)
+	add_child(_picker)
+	_busy = false
+
+
+## Runs the show with one year's files.
+func _start(year: String) -> void:
+	if _busy:
+		return
+	var fresh := GameData.new()
+	var err := fresh.load_all(year)
+	if err != "":
+		push_error(err)
+		return
+	data = fresh
+	var picker := _picker
+	_picker = null
+	var tw := create_tween()
+	tw.tween_property(picker, "modulate:a", 0.0, Config.SLIDE_FADE * 0.5)
+	tw.finished.connect(picker.queue_free)
 	slides = Awards.running_order(data)
+	index = -1
 	_wire_slides()
 	go_to(0)
+
+
+func _free_slides() -> void:
+	for s in slides:
+		if is_instance_valid(s):
+			if s.get_parent():
+				s.get_parent().remove_child(s)
+			s.free()
+	slides = []
+	index = -1
 
 
 func _wire_slides() -> void:
@@ -49,6 +100,8 @@ func _wire_slides() -> void:
 			s.jump_to_stats.connect(_go_to_stats)
 		if not s.jump_home.is_connected(_go_home):
 			s.jump_home.connect(_go_home)
+		if not s.choose_year.is_connected(_choose_year):
+			s.choose_year.connect(_choose_year)
 
 
 func _build_footer() -> void:
@@ -63,6 +116,14 @@ func _build_footer() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_picker):
+		# Choosing a year: only full screen and quitting, unless a form is open.
+		if not _picker.busy() and event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_F11:
+				_toggle_fullscreen()
+			elif event.keycode == KEY_ESCAPE:
+				_escape()
+		return
 	if not slides.is_empty() and index >= 0 and slides[index].captures_input(event):
 		return
 	if event is InputEventMouseButton and event.pressed:
@@ -87,10 +148,15 @@ func _input(event: InputEvent) -> void:
 			KEY_F11, KEY_F:
 				_toggle_fullscreen()
 			KEY_ESCAPE:
-				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
-					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-				else:
-					get_tree().quit()
+				_escape()
+
+
+## Esc leaves full screen, then quits.
+func _escape() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		get_tree().quit()
 
 
 func next() -> void:
@@ -101,9 +167,17 @@ func next() -> void:
 
 
 func previous() -> void:
-	if _busy or index <= 0:
+	if _busy or index < 0:
 		return
-	go_to(index - 1)
+	if index == 0:
+		_choose_year()
+	else:
+		go_to(index - 1)
+
+
+## Back to the opening screen, with this year picked.
+func _choose_year() -> void:
+	_show_picker(data.year)
 
 
 func go_to(i: int) -> void:
@@ -169,7 +243,7 @@ func _toggle_stats() -> void:
 ## stays on screen and is rebuilt in place.
 func _on_data_changed(source: Slide) -> void:
 	var fresh := GameData.new()
-	var err := fresh.load_all()
+	var err := fresh.load_all(data.year)
 	if err != "":
 		push_error(err)
 		return

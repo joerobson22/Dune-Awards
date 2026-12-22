@@ -5,6 +5,7 @@ extends Slide
 
 var tagline := ""
 var _skip: Button
+var _year: Button
 
 
 func _init(line := "") -> void:
@@ -13,7 +14,8 @@ func _init(line := "") -> void:
 
 ## A click on the skip button is for the button, not "next slide".
 func captures_input(event: InputEvent) -> bool:
-	return event is InputEventMouseButton and is_instance_valid(_skip) and _skip.is_hovered()
+	return event is InputEventMouseButton and ((is_instance_valid(_skip) and _skip.is_hovered())
+		or (is_instance_valid(_year) and _year.is_hovered()))
 
 
 func build() -> void:
@@ -25,7 +27,8 @@ func build() -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add(box)
 
-	box.add_child(UI.eyebrow("A ceremony of the Imperium", 18, Config.SAND_DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(UI.eyebrow("A ceremony of the Imperium  ·  %s" % data.year, 18, Config.SAND_DIM,
+		HORIZONTAL_ALIGNMENT_CENTER))
 	box.add_child(UI.label("THE", UI.Face.DISPLAY, 30, Config.GOLD, HORIZONTAL_ALIGNMENT_CENTER, 14))
 	var title := UI.label("DUNE AWARDS", UI.Face.DISPLAY, 104, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 14)
 	title.material = UI.gold_material()
@@ -81,6 +84,20 @@ func build() -> void:
 	add(_skip)
 	_skip.modulate.a = 0.0
 	tween().tween_property(_skip, "modulate:a", 1.0, 0.9).set_delay(1.4)
+
+	# Back to the opening screen to present another year (← does the same).
+	_year = Button.new()
+	_year.theme = UI.form_theme()
+	_year.text = "Change year"
+	_year.add_theme_font_size_override("font_size", 22)
+	_year.focus_mode = Control.FOCUS_NONE
+	_year.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_year.size = Vector2(200, 44)
+	_year.position = Vector2(MARGIN, StatsOverviewSlide.BUTTON_Y)
+	_year.pressed.connect(func(): choose_year.emit())
+	add(_year)
+	_year.modulate.a = 0.0
+	tween().tween_property(_year, "modulate:a", 1.0, 0.9).set_delay(1.4)
 
 	# Fade the parts in one after another.
 	var i := 0

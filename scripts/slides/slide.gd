@@ -20,6 +20,8 @@ signal data_changed
 signal jump_to_stats
 ## Emit to go back to the title slide, the same as pressing Home.
 signal jump_home
+## Emit to go back to the opening screen and pick another year.
+signal choose_year
 
 const W := 1920.0
 const H := 1080.0

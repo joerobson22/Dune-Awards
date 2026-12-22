@@ -19,12 +19,35 @@ const DATA_DIR := "user://data/"
 ## The first time the show runs, any CSV missing from DATA_DIR is copied
 ## from here (the project's own data/ folder). After that, DATA_DIR wins.
 const SEED_DIR := "res://data/"
-## One row per player per game. See README.md for the column format.
-const GAMES_CSV := DATA_DIR + "games.csv"
-## Display name and line colour for each player tag.
+## Display name and line colour for each player tag. Shared by every year.
 const PLAYERS_CSV := DATA_DIR + "players.csv"
-## The app's per-person stats (Muad'Dib award, favourite alliances).
-const CORE_STATS_CSV := DATA_DIR + "core_stats.csv"
+
+## ★ YEARS ★
+## Each year of awards has its own folder in DATA_DIR, named after the
+## year (e.g. "Dune Awards/data/2027/"), holding that year's files:
+##   games.csv        one row per player per game (README.md has the columns)
+##   core_stats.csv   that year's per-person stats from the app (Muad'Dib,
+##                    favourite alliances)
+##   app_totals.csv   the app's lifetime numbers as typed into "Change core
+##                    stats", kept so next year's figures can be worked out
+## years.txt lists the folders, oldest first. "Start a new year" on the
+## opening screen adds one, and new games go to the newest by default.
+const YEARS_LIST := DATA_DIR + "years.txt"
+const GAMES_FILE := "games.csv"
+const CORE_STATS_FILE := "core_stats.csv"
+const APP_TOTALS_FILE := "app_totals.csv"
+## The first year's name. The data folder's original games.csv and
+## core_stats.csv (or the ones in data/) move into a folder of this name.
+const FIRST_YEAR := "2026"
+
+## Core stats averaged over only some games, and the "% of games" stat
+## that says how many. Used to work out a year's figure from the app's
+## lifetime averages: e.g. the Swordmaster round only counts the games
+## where you got the Swordmaster.
+const CORE_STAT_SHARE_OF_GAMES := {
+	"Avg. Swordmaster": "% Games w/ SM",
+	"Avg. High Council": "% Games w/ HC",
+}
 
 ## Expansion codes used in games.csv, in the order they were played,
 ## mapped to the name shown on screen. Add a new line for a new box.
