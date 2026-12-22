@@ -13,7 +13,8 @@ var _methods := {}   # player -> Array of win methods (tie-breaks only)
 
 func header_text() -> Array:
 	return ["The prophecy fulfilled", "Lisan Al-Gaib",
-		"Most wins across all %d games — with Points the Way and Chaumurky" % data.games.size()]
+		("Most wins across all %d games — with Points the Way and Chaumurky" if _any_tiebreaks()
+			else "Most wins across all %d games — with Points the Way") % data.games.size()]
 
 
 func chart_axis_title() -> String:
@@ -116,7 +117,7 @@ func get_awards() -> Array:
 	for m in how:
 		var label: String = m if m == "Chaumurky" else m.to_lower()
 		how_text.append("%s ×%d" % [label, how[m]] if how[m] > 1 else label)
-	return [
+	var out := [
 		{"title": "Lisan Al-Gaib", "winners": top,
 			"stat": "%s from %d games" % [UI.plural(most[0]["value"], "win"), data.games.size()],
 			"note": "Most often victorious as %s" % data.favourite_winning_leader(top[0]),
@@ -125,8 +126,16 @@ func get_awards() -> Array:
 			"stat": "%d wins in a row" % s0["length"],
 			"note": "Games %d to %d, unbroken" % [s0["first"], s0["last"]],
 			"about": "Longest win streak"},
-		{"title": "Chaumurky", "winners": tiers,
+	]
+	# Chaumurky needs a tie-breaker win: with none, nobody gets it (or its points).
+	if ties[0]["value"] > 0:
+		out.append({"title": "Chaumurky", "winners": tiers,
 			"stat": UI.plural(ties[0]["value"], "tie-breaker win"),
 			"note": "Won on " + ", ".join(how_text),
-			"about": "Most tie-breaker wins"},
-	]
+			"about": "Most tie-breaker wins"})
+	return out
+
+
+## True if any game was won on a tie-break.
+func _any_tiebreaks() -> bool:
+	return data.games.any(func(g): return g["winner"]["win_method"] != "VP")
